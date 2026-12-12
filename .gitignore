@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.idea/
+.vscode/
+*.zip
+*.spec
+target/
+node_modules/
+*.tgz
+*.crate
+
+# private working notes: kept locally and on Yandex.Disk only, never on GitHub
+hadronz_Handoff*.md
+HADRONZ_TODO*.md

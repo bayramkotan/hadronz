@@ -1,0 +1,1186 @@
+{
+ "source": "PDG Review of Particle Physics 2024 (S. Navas et al., Phys. Rev. D 110, 030001)",
+ "units": {
+  "mass": "GeV",
+  "width": "GeV",
+  "tau": "s",
+  "q3": "3 x charge in units of e"
+ },
+ "anti": {
+  "e+": "e-",
+  "mu+": "mu-",
+  "tau+": "tau-",
+  "W-": "W+",
+  "pi-": "pi+",
+  "K-": "K+",
+  "anti_nu_e": "nu_e",
+  "anti_nu_mu": "nu_mu",
+  "anti_nu_tau": "nu_tau",
+  "anti_b": "b",
+  "anti_c": "c",
+  "anti_t": "t",
+  "anti_p": "p"
+ },
+ "particles": [
+  {
+   "key": "u",
+   "sym": "u",
+   "name": {
+    "en": "up quark",
+    "tr": "yukarı kuark"
+   },
+   "pdg": 2,
+   "mass": 0.00216,
+   "q3": 2,
+   "spin": "1/2",
+   "kind": "quark",
+   "gen": 1,
+   "color": true,
+   "disc": {
+    "year": 1968,
+    "where": "SLAC",
+    "who": "deep inelastic scattering (Friedman, Kendall, Taylor)"
+   }
+  },
+  {
+   "key": "d",
+   "sym": "d",
+   "name": {
+    "en": "down quark",
+    "tr": "aşağı kuark"
+   },
+   "pdg": 1,
+   "mass": 0.0047,
+   "q3": -1,
+   "spin": "1/2",
+   "kind": "quark",
+   "gen": 1,
+   "color": true,
+   "disc": {
+    "year": 1968,
+    "where": "SLAC",
+    "who": "deep inelastic scattering (Friedman, Kendall, Taylor)"
+   }
+  },
+  {
+   "key": "c",
+   "sym": "c",
+   "name": {
+    "en": "charm quark",
+    "tr": "tılsım kuark"
+   },
+   "pdg": 4,
+   "mass": 1.273,
+   "q3": 2,
+   "spin": "1/2",
+   "kind": "quark",
+   "gen": 2,
+   "color": true,
+   "disc": {
+    "year": 1974,
+    "where": "SLAC + BNL",
+    "who": "J/psi (Richter, Ting)"
+   }
+  },
+  {
+   "key": "s",
+   "sym": "s",
+   "name": {
+    "en": "strange quark",
+    "tr": "acayip kuark"
+   },
+   "pdg": 3,
+   "mass": 0.0935,
+   "q3": -1,
+   "spin": "1/2",
+   "kind": "quark",
+   "gen": 2,
+   "color": true,
+   "disc": {
+    "year": 1947,
+    "where": "Manchester",
+    "who": "kaons in cosmic rays (Rochester, Butler)"
+   }
+  },
+  {
+   "key": "t",
+   "sym": "t",
+   "name": {
+    "en": "top quark",
+    "tr": "üst kuark"
+   },
+   "pdg": 6,
+   "mass": 172.57,
+   "q3": 2,
+   "spin": "1/2",
+   "kind": "quark",
+   "gen": 3,
+   "color": true,
+   "width": 1.42,
+   "decays": [
+    [
+     0.998,
+     [
+      "W+",
+      "b"
+     ]
+    ]
+   ],
+   "disc": {
+    "year": 1995,
+    "where": "Fermilab",
+    "who": "CDF and D0"
+   }
+  },
+  {
+   "key": "b",
+   "sym": "b",
+   "name": {
+    "en": "bottom quark",
+    "tr": "alt kuark"
+   },
+   "pdg": 5,
+   "mass": 4.183,
+   "q3": -1,
+   "spin": "1/2",
+   "kind": "quark",
+   "gen": 3,
+   "color": true,
+   "disc": {
+    "year": 1977,
+    "where": "Fermilab",
+    "who": "Upsilon (Lederman)"
+   }
+  },
+  {
+   "key": "e-",
+   "sym": "e⁻",
+   "name": {
+    "en": "electron",
+    "tr": "elektron"
+   },
+   "pdg": 11,
+   "mass": 0.00051099895,
+   "q3": -3,
+   "spin": "1/2",
+   "kind": "lepton",
+   "gen": 1,
+   "stable": true,
+   "disc": {
+    "year": 1897,
+    "where": "Cavendish, Cambridge",
+    "who": "J. J. Thomson"
+   }
+  },
+  {
+   "key": "mu-",
+   "sym": "μ⁻",
+   "name": {
+    "en": "muon",
+    "tr": "müon"
+   },
+   "pdg": 13,
+   "mass": 0.1056583755,
+   "q3": -3,
+   "spin": "1/2",
+   "kind": "lepton",
+   "gen": 2,
+   "tau": 2.1969811e-06,
+   "decays": [
+    [
+     1.0,
+     [
+      "e-",
+      "anti_nu_e",
+      "nu_mu"
+     ]
+    ]
+   ],
+   "disc": {
+    "year": 1936,
+    "where": "Caltech",
+    "who": "Anderson, Neddermeyer (cosmic rays)"
+   }
+  },
+  {
+   "key": "tau-",
+   "sym": "τ⁻",
+   "name": {
+    "en": "tau",
+    "tr": "tau"
+   },
+   "pdg": 15,
+   "mass": 1.77686,
+   "q3": -3,
+   "spin": "1/2",
+   "kind": "lepton",
+   "gen": 3,
+   "tau": 2.903e-13,
+   "decays": [
+    [
+     0.6479,
+     [
+      "hadrons",
+      "nu_tau"
+     ]
+    ],
+    [
+     0.1782,
+     [
+      "e-",
+      "anti_nu_e",
+      "nu_tau"
+     ]
+    ],
+    [
+     0.1739,
+     [
+      "mu-",
+      "anti_nu_mu",
+      "nu_tau"
+     ]
+    ]
+   ],
+   "disc": {
+    "year": 1975,
+    "where": "SLAC",
+    "who": "Martin Perl"
+   }
+  },
+  {
+   "key": "nu_e",
+   "sym": "νₑ",
+   "name": {
+    "en": "electron neutrino",
+    "tr": "elektron nötrinosu"
+   },
+   "pdg": 12,
+   "mass": 0.0,
+   "q3": 0,
+   "spin": "1/2",
+   "kind": "lepton",
+   "gen": 1,
+   "stable": true,
+   "disc": {
+    "year": 1956,
+    "where": "Savannah River reactor",
+    "who": "Cowan, Reines"
+   }
+  },
+  {
+   "key": "nu_mu",
+   "sym": "ν_μ",
+   "name": {
+    "en": "muon neutrino",
+    "tr": "müon nötrinosu"
+   },
+   "pdg": 14,
+   "mass": 0.0,
+   "q3": 0,
+   "spin": "1/2",
+   "kind": "lepton",
+   "gen": 2,
+   "stable": true,
+   "disc": {
+    "year": 1962,
+    "where": "BNL",
+    "who": "Lederman, Schwartz, Steinberger"
+   }
+  },
+  {
+   "key": "nu_tau",
+   "sym": "ν_τ",
+   "name": {
+    "en": "tau neutrino",
+    "tr": "tau nötrinosu"
+   },
+   "pdg": 16,
+   "mass": 0.0,
+   "q3": 0,
+   "spin": "1/2",
+   "kind": "lepton",
+   "gen": 3,
+   "stable": true,
+   "disc": {
+    "year": 2000,
+    "where": "Fermilab",
+    "who": "DONUT"
+   }
+  },
+  {
+   "key": "g",
+   "sym": "g",
+   "name": {
+    "en": "gluon",
+    "tr": "gluon"
+   },
+   "pdg": 21,
+   "mass": 0.0,
+   "q3": 0,
+   "spin": "1",
+   "kind": "gauge",
+   "force": "strong",
+   "color": true,
+   "stable": true,
+   "disc": {
+    "year": 1979,
+    "where": "DESY (PETRA)",
+    "who": "TASSO, three-jet events"
+   }
+  },
+  {
+   "key": "gamma",
+   "sym": "γ",
+   "name": {
+    "en": "photon",
+    "tr": "foton"
+   },
+   "pdg": 22,
+   "mass": 0.0,
+   "q3": 0,
+   "spin": "1",
+   "kind": "gauge",
+   "force": "em",
+   "stable": true,
+   "disc": {
+    "year": 1923,
+    "where": "Washington University",
+    "who": "Compton (Einstein 1905)"
+   }
+  },
+  {
+   "key": "Z",
+   "sym": "Z⁰",
+   "name": {
+    "en": "Z boson",
+    "tr": "Z bozonu"
+   },
+   "pdg": 23,
+   "mass": 91.188,
+   "q3": 0,
+   "spin": "1",
+   "kind": "gauge",
+   "force": "weak",
+   "width": 2.4955,
+   "decays": [
+    [
+     0.6991,
+     [
+      "hadrons"
+     ]
+    ],
+    [
+     0.2,
+     [
+      "nu",
+      "anti_nu"
+     ]
+    ],
+    [
+     0.03363,
+     [
+      "e-",
+      "e+"
+     ]
+    ],
+    [
+     0.03366,
+     [
+      "mu-",
+      "mu+"
+     ]
+    ],
+    [
+     0.0337,
+     [
+      "tau-",
+      "tau+"
+     ]
+    ]
+   ],
+   "disc": {
+    "year": 1983,
+    "where": "CERN (SPS collider)",
+    "who": "UA1 and UA2 (Rubbia, van der Meer)"
+   }
+  },
+  {
+   "key": "W+",
+   "sym": "W⁺",
+   "name": {
+    "en": "W boson",
+    "tr": "W bozonu"
+   },
+   "pdg": 24,
+   "mass": 80.3692,
+   "q3": 3,
+   "spin": "1",
+   "kind": "gauge",
+   "force": "weak",
+   "width": 2.085,
+   "decays": [
+    [
+     0.6741,
+     [
+      "hadrons"
+     ]
+    ],
+    [
+     0.1071,
+     [
+      "e+",
+      "nu_e"
+     ]
+    ],
+    [
+     0.1063,
+     [
+      "mu+",
+      "nu_mu"
+     ]
+    ],
+    [
+     0.1138,
+     [
+      "tau+",
+      "nu_tau"
+     ]
+    ]
+   ],
+   "disc": {
+    "year": 1983,
+    "where": "CERN (SPS collider)",
+    "who": "UA1 and UA2 (Rubbia, van der Meer)"
+   }
+  },
+  {
+   "key": "H",
+   "sym": "H",
+   "name": {
+    "en": "Higgs boson",
+    "tr": "Higgs bozonu"
+   },
+   "pdg": 25,
+   "mass": 125.2,
+   "q3": 0,
+   "spin": "0",
+   "kind": "scalar",
+   "width": 0.0037,
+   "decays": [
+    [
+     0.582,
+     [
+      "b",
+      "anti_b"
+     ]
+    ],
+    [
+     0.214,
+     [
+      "W+",
+      "W-"
+     ]
+    ],
+    [
+     0.082,
+     [
+      "g",
+      "g"
+     ]
+    ],
+    [
+     0.0627,
+     [
+      "tau-",
+      "tau+"
+     ]
+    ],
+    [
+     0.0289,
+     [
+      "c",
+      "anti_c"
+     ]
+    ],
+    [
+     0.0262,
+     [
+      "Z",
+      "Z"
+     ]
+    ],
+    [
+     0.00227,
+     [
+      "gamma",
+      "gamma"
+     ]
+    ],
+    [
+     0.00153,
+     [
+      "Z",
+      "gamma"
+     ]
+    ],
+    [
+     0.000218,
+     [
+      "mu-",
+      "mu+"
+     ]
+    ]
+   ],
+   "disc": {
+    "year": 2012,
+    "where": "CERN (LHC)",
+    "who": "ATLAS and CMS, announced 4 July 2012"
+   }
+  },
+  {
+   "key": "p",
+   "sym": "p",
+   "name": {
+    "en": "proton",
+    "tr": "proton"
+   },
+   "pdg": 2212,
+   "mass": 0.93827208816,
+   "q3": 3,
+   "spin": "1/2",
+   "kind": "baryon",
+   "quarks": "uud",
+   "stable": true,
+   "disc": {
+    "year": 1919,
+    "where": "Manchester",
+    "who": "Rutherford"
+   }
+  },
+  {
+   "key": "n",
+   "sym": "n",
+   "name": {
+    "en": "neutron",
+    "tr": "nötron"
+   },
+   "pdg": 2112,
+   "mass": 0.93956542052,
+   "q3": 0,
+   "spin": "1/2",
+   "kind": "baryon",
+   "quarks": "udd",
+   "tau": 878.4,
+   "decays": [
+    [
+     1.0,
+     [
+      "p",
+      "e-",
+      "anti_nu_e"
+     ]
+    ]
+   ],
+   "disc": {
+    "year": 1932,
+    "where": "Cavendish, Cambridge",
+    "who": "Chadwick"
+   }
+  },
+  {
+   "key": "pi+",
+   "sym": "π⁺",
+   "name": {
+    "en": "charged pion",
+    "tr": "yüklü pion"
+   },
+   "pdg": 211,
+   "mass": 0.13957039,
+   "q3": 3,
+   "spin": "0",
+   "kind": "meson",
+   "quarks": "u d̄",
+   "tau": 2.6033e-08,
+   "decays": [
+    [
+     0.99988,
+     [
+      "mu+",
+      "nu_mu"
+     ]
+    ],
+    [
+     0.000123,
+     [
+      "e+",
+      "nu_e"
+     ]
+    ]
+   ],
+   "disc": {
+    "year": 1947,
+    "where": "Bristol",
+    "who": "Powell, Lattes, Occhialini (cosmic rays)"
+   }
+  },
+  {
+   "key": "pi0",
+   "sym": "π⁰",
+   "name": {
+    "en": "neutral pion",
+    "tr": "nötr pion"
+   },
+   "pdg": 111,
+   "mass": 0.1349768,
+   "q3": 0,
+   "spin": "0",
+   "kind": "meson",
+   "quarks": "uū/dd̄",
+   "tau": 8.43e-17,
+   "decays": [
+    [
+     0.98823,
+     [
+      "gamma",
+      "gamma"
+     ]
+    ],
+    [
+     0.01174,
+     [
+      "e+",
+      "e-",
+      "gamma"
+     ]
+    ]
+   ],
+   "disc": {
+    "year": 1950,
+    "where": "Berkeley",
+    "who": "Bjorklund et al."
+   }
+  },
+  {
+   "key": "K+",
+   "sym": "K⁺",
+   "name": {
+    "en": "charged kaon",
+    "tr": "yüklü kaon"
+   },
+   "pdg": 321,
+   "mass": 0.493677,
+   "q3": 3,
+   "spin": "0",
+   "kind": "meson",
+   "quarks": "u s̄",
+   "tau": 1.238e-08,
+   "decays": [
+    [
+     0.6356,
+     [
+      "mu+",
+      "nu_mu"
+     ]
+    ],
+    [
+     0.2067,
+     [
+      "pi+",
+      "pi0"
+     ]
+    ],
+    [
+     0.05583,
+     [
+      "pi+",
+      "pi+",
+      "pi-"
+     ]
+    ],
+    [
+     0.0507,
+     [
+      "pi0",
+      "e+",
+      "nu_e"
+     ]
+    ]
+   ],
+   "disc": {
+    "year": 1947,
+    "where": "Manchester",
+    "who": "Rochester, Butler"
+   }
+  },
+  {
+   "key": "K0S",
+   "sym": "K⁰ₛ",
+   "name": {
+    "en": "K-short",
+    "tr": "K-kısa"
+   },
+   "pdg": 310,
+   "mass": 0.497611,
+   "q3": 0,
+   "spin": "0",
+   "kind": "meson",
+   "quarks": "ds̄ ± sd̄",
+   "tau": 8.954e-11,
+   "decays": [
+    [
+     0.692,
+     [
+      "pi+",
+      "pi-"
+     ]
+    ],
+    [
+     0.3069,
+     [
+      "pi0",
+      "pi0"
+     ]
+    ]
+   ],
+   "disc": {
+    "year": 1947,
+    "where": "Manchester",
+    "who": "Rochester, Butler (V particles)"
+   }
+  },
+  {
+   "key": "eta",
+   "sym": "η",
+   "name": {
+    "en": "eta meson",
+    "tr": "eta mezonu"
+   },
+   "pdg": 221,
+   "mass": 0.547862,
+   "q3": 0,
+   "spin": "0",
+   "kind": "meson",
+   "quarks": "uū+dd̄−2ss̄",
+   "width": 1.31e-06,
+   "decays": [
+    [
+     0.3936,
+     [
+      "gamma",
+      "gamma"
+     ]
+    ],
+    [
+     0.3257,
+     [
+      "pi0",
+      "pi0",
+      "pi0"
+     ]
+    ],
+    [
+     0.2292,
+     [
+      "pi+",
+      "pi-",
+      "pi0"
+     ]
+    ]
+   ],
+   "disc": {
+    "year": 1961,
+    "where": "Berkeley",
+    "who": "Pevsner et al."
+   }
+  },
+  {
+   "key": "rho0",
+   "sym": "ρ⁰",
+   "name": {
+    "en": "rho meson",
+    "tr": "rho mezonu"
+   },
+   "pdg": 113,
+   "mass": 0.77526,
+   "q3": 0,
+   "spin": "1",
+   "kind": "meson",
+   "quarks": "uū/dd̄",
+   "width": 0.1491,
+   "decays": [
+    [
+     1.0,
+     [
+      "pi+",
+      "pi-"
+     ]
+    ]
+   ],
+   "disc": {
+    "year": 1961,
+    "where": "BNL",
+    "who": "Erwin et al."
+   }
+  },
+  {
+   "key": "phi",
+   "sym": "φ",
+   "name": {
+    "en": "phi meson",
+    "tr": "phi mezonu"
+   },
+   "pdg": 333,
+   "mass": 1.019461,
+   "q3": 0,
+   "spin": "1",
+   "kind": "meson",
+   "quarks": "s s̄",
+   "width": 0.004249,
+   "decays": [
+    [
+     0.491,
+     [
+      "K+",
+      "K-"
+     ]
+    ],
+    [
+     0.339,
+     [
+      "K0L",
+      "K0S"
+     ]
+    ]
+   ],
+   "disc": {
+    "year": 1962,
+    "where": "BNL",
+    "who": "Connolly et al."
+   }
+  },
+  {
+   "key": "Jpsi",
+   "sym": "J/ψ",
+   "name": {
+    "en": "J/psi",
+    "tr": "J/psi"
+   },
+   "pdg": 443,
+   "mass": 3.0969,
+   "q3": 0,
+   "spin": "1",
+   "kind": "meson",
+   "quarks": "c c̄",
+   "width": 9.26e-05,
+   "decays": [
+    [
+     0.877,
+     [
+      "hadrons"
+     ]
+    ],
+    [
+     0.05971,
+     [
+      "e+",
+      "e-"
+     ]
+    ],
+    [
+     0.05961,
+     [
+      "mu+",
+      "mu-"
+     ]
+    ]
+   ],
+   "disc": {
+    "year": 1974,
+    "where": "SLAC + BNL",
+    "who": "Richter, Ting — the November Revolution"
+   }
+  },
+  {
+   "key": "D0",
+   "sym": "D⁰",
+   "name": {
+    "en": "D meson",
+    "tr": "D mezonu"
+   },
+   "pdg": 421,
+   "mass": 1.86484,
+   "q3": 0,
+   "spin": "0",
+   "kind": "meson",
+   "quarks": "c ū",
+   "tau": 4.103e-13,
+   "decays": [
+    [
+     0.03947,
+     [
+      "K-",
+      "pi+"
+     ]
+    ],
+    [
+     0.1446,
+     [
+      "K-",
+      "pi+",
+      "pi0"
+     ]
+    ]
+   ],
+   "disc": {
+    "year": 1976,
+    "where": "SLAC",
+    "who": "Mark I (Goldhaber, Pierre et al.)"
+   }
+  },
+  {
+   "key": "B0",
+   "sym": "B⁰",
+   "name": {
+    "en": "B meson",
+    "tr": "B mezonu"
+   },
+   "pdg": 511,
+   "mass": 5.27966,
+   "q3": 0,
+   "spin": "0",
+   "kind": "meson",
+   "quarks": "d b̄",
+   "tau": 1.517e-12,
+   "decays": [
+    [
+     0.000891,
+     [
+      "Jpsi",
+      "K0S"
+     ]
+    ],
+    [
+     2e-05,
+     [
+      "K+",
+      "pi-"
+     ]
+    ]
+   ],
+   "disc": {
+    "year": 1983,
+    "where": "Cornell (CESR)",
+    "who": "CLEO"
+   }
+  },
+  {
+   "key": "Upsilon",
+   "sym": "Υ",
+   "name": {
+    "en": "Upsilon",
+    "tr": "Upsilon"
+   },
+   "pdg": 553,
+   "mass": 9.4604,
+   "q3": 0,
+   "spin": "1",
+   "kind": "meson",
+   "quarks": "b b̄",
+   "width": 5.402e-05,
+   "decays": [
+    [
+     0.0248,
+     [
+      "mu+",
+      "mu-"
+     ]
+    ],
+    [
+     0.0238,
+     [
+      "e+",
+      "e-"
+     ]
+    ],
+    [
+     0.026,
+     [
+      "tau+",
+      "tau-"
+     ]
+    ]
+   ],
+   "disc": {
+    "year": 1977,
+    "where": "Fermilab",
+    "who": "Lederman (E288)"
+   }
+  },
+  {
+   "key": "Lambda",
+   "sym": "Λ⁰",
+   "name": {
+    "en": "Lambda baryon",
+    "tr": "Lambda baryonu"
+   },
+   "pdg": 3122,
+   "mass": 1.115683,
+   "q3": 0,
+   "spin": "1/2",
+   "kind": "baryon",
+   "quarks": "uds",
+   "tau": 2.632e-10,
+   "decays": [
+    [
+     0.641,
+     [
+      "p",
+      "pi-"
+     ]
+    ],
+    [
+     0.359,
+     [
+      "n",
+      "pi0"
+     ]
+    ]
+   ],
+   "disc": {
+    "year": 1950,
+    "where": "Manchester",
+    "who": "Hopper, Biswas (V particles)"
+   }
+  },
+  {
+   "key": "Delta++",
+   "sym": "Δ⁺⁺",
+   "name": {
+    "en": "Delta baryon",
+    "tr": "Delta baryonu"
+   },
+   "pdg": 2224,
+   "mass": 1.232,
+   "q3": 6,
+   "spin": "3/2",
+   "kind": "baryon",
+   "quarks": "uuu",
+   "width": 0.117,
+   "decays": [
+    [
+     0.994,
+     [
+      "p",
+      "pi+"
+     ]
+    ]
+   ],
+   "disc": {
+    "year": 1952,
+    "where": "Chicago",
+    "who": "Fermi et al. (pion–nucleon scattering)"
+   }
+  },
+  {
+   "key": "Xi-",
+   "sym": "Ξ⁻",
+   "name": {
+    "en": "Xi baryon",
+    "tr": "Ksi baryonu"
+   },
+   "pdg": 3312,
+   "mass": 1.32171,
+   "q3": -3,
+   "spin": "1/2",
+   "kind": "baryon",
+   "quarks": "dss",
+   "tau": 1.639e-10,
+   "decays": [
+    [
+     0.99887,
+     [
+      "Lambda",
+      "pi-"
+     ]
+    ]
+   ],
+   "disc": {
+    "year": 1952,
+    "where": "Manchester",
+    "who": "Armenteros et al. (cosmic rays)"
+   }
+  },
+  {
+   "key": "Omega-",
+   "sym": "Ω⁻",
+   "name": {
+    "en": "Omega baryon",
+    "tr": "Omega baryonu"
+   },
+   "pdg": 3334,
+   "mass": 1.67245,
+   "q3": -3,
+   "spin": "3/2",
+   "kind": "baryon",
+   "quarks": "sss",
+   "tau": 8.21e-11,
+   "decays": [
+    [
+     0.678,
+     [
+      "Lambda",
+      "K-"
+     ]
+    ],
+    [
+     0.236,
+     [
+      "Xi0",
+      "pi-"
+     ]
+    ],
+    [
+     0.086,
+     [
+      "Xi-",
+      "pi0"
+     ]
+    ]
+   ],
+   "disc": {
+    "year": 1964,
+    "where": "BNL",
+    "who": "Barnes et al. — predicted by Gell-Mann in 1962"
+   }
+  },
+  {
+   "key": "Lambda_b",
+   "sym": "Λ_b⁰",
+   "name": {
+    "en": "Lambda-b baryon",
+    "tr": "Lambda-b baryonu"
+   },
+   "pdg": 5122,
+   "mass": 5.6196,
+   "q3": 0,
+   "spin": "1/2",
+   "kind": "baryon",
+   "quarks": "udb",
+   "tau": 1.471e-12,
+   "decays": [
+    [
+     0.0049,
+     [
+      "Lambda_c+",
+      "pi-"
+     ]
+    ]
+   ],
+   "disc": {
+    "year": 1991,
+    "where": "CERN (SPS collider)",
+    "who": "UA1"
+   }
+  }
+ ]
+}

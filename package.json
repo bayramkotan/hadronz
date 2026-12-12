@@ -1,0 +1,15 @@
+{
+  "name": "hadronz",
+  "version": "0.0.1",
+  "description": "Particle physics, CERN and the LHC: the hadronz physics core for Node (event generator, accelerator chain, Higgs pseudo-data)",
+  "main": "js/hadronz.js",
+  "bin": { "hadronz": "js/cli.js" },
+  "files": ["js/hadronz.js", "js/cli.js", "src/hadronz/data/particles.json", "README.md", "LICENSE"],
+  "scripts": { "test": "node js/test.js" },
+  "keywords": ["particle-physics", "cern", "lhc", "higgs", "education", "simulation", "physics"],
+  "author": "Bayram Kotan",
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/bayramkotan/hadronz.git" },
+  "homepage": "https://github.com/bayramkotan/hadronz",
+  "engines": { "node": ">=18" }
+}

@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hadronz"
+dynamic = ["version"]
+description = "Particle physics, CERN and the LHC — learn by simulation: Standard Model, hadrons, the accelerator chain, the LHC ring, event displays, the Higgs discovery, Feynman diagrams and decays"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Bayram Kotan"}]
+keywords = ["particle physics", "CERN", "LHC", "Higgs", "education", "simulation", "physics"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+  "Intended Audience :: Education",
+  "Topic :: Scientific/Engineering :: Physics",
+  "Topic :: Education",
+  "Natural Language :: Turkish",
+  "Natural Language :: English",
+]
+dependencies = ["PySide6>=6.6"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "Pillow>=10"]
+
+[project.urls]
+Homepage = "https://github.com/bayramkotan/hadronz"
+Issues = "https://github.com/bayramkotan/hadronz/issues"
+
+[project.scripts]
+hadronz = "hadronz.cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "hadronz.__version__"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+hadronz = ["data/*.json", "data/*.png", "data/fonts/*.ttf", "data/fonts/*.txt"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
