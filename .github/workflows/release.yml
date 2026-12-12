@@ -25,13 +25,13 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.version }}
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: "22"
       - name: System libraries for Qt (offscreen)
@@ -58,15 +58,16 @@ jobs:
         os: [ubuntu-22.04, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.version }}
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: pip install . pyinstaller
+      # Pillow: PyInstaller turns icon.png into .icns on macOS
+      - run: pip install . pyinstaller pillow
       - run: python packaging/build.py
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: hadronz-${{ matrix.os }}
           path: |
@@ -77,10 +78,12 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.version }}
-      - uses: actions/download-artifact@v4
+          fetch-depth: 0
+          fetch-tags: true
+      - uses: actions/download-artifact@v6
         with:
           path: out
           merge-multiple: true
@@ -99,10 +102,10 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.version }}
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Build and upload
@@ -123,17 +126,18 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.version }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: "22"
           registry-url: "https://registry.npmjs.org"
       - name: Publish (Trusted Publishing)
         run: |
           V="${VERSION#v}"
-          if curl -sf "https://registry.npmjs.org/hadronz/$V" >/dev/null; then
+          # ask npm itself: a version published minutes ago may not be on the public URL yet
+          if npm view "hadronz@$V" version 2>/dev/null | grep -qx "$V"; then
             echo "hadronz $V is already on npm"
           else
             npm install -g npm@latest
@@ -144,7 +148,7 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ inputs.version }}
       - name: Publish
