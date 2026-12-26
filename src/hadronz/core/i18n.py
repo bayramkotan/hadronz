@@ -1,8 +1,13 @@
-"""Interface strings (Turkish and English). Missing keys fall back to English, then to the key."""
+"""Interface strings. Turkish and English are complete; az, de, fr, es, ru, ar, fa and zh cover the
+interface and fall back to English for anything missing, then to the key. Lesson, glossary and quiz
+content exists in Turkish and English; other languages read the English content (see content_lang)."""
 
-LANGS = {"tr": "Türkçe", "en": "English"}
+LANGS = {"tr": "Türkçe", "en": "English", "az": "Azərbaycanca", "de": "Deutsch", "fr": "Français",
+         "es": "Español", "ru": "Русский", "ar": "العربية", "fa": "فارسی", "zh": "中文"}
 
-PAGES = ["sm", "hadron", "complex", "ring", "detector", "higgs", "feynman", "decay"]
+RTL = {"ar", "fa"}
+
+PAGES = ["sm", "hadron", "complex", "ring", "detector", "higgs", "feynman", "decay", "qcd", "cp", "neutrino", "future"]
 
 S = {
     # ---- app
@@ -396,15 +401,165 @@ S = {
     "quiz_topic": ("Konu", "Topic"),
     "quiz_all": ("Tümü", "All"),
     "learn_more": ("Daha fazla: {t}", "Learn more: {t}"),
+    # ---- v0.0.2
+    "page_qcd": ("QCD ve Proton", "QCD & the Proton"),
+    "page_cp": ("Madde ve Karşıt Madde", "Matter & Antimatter"),
+    "page_neutrino": ("Nötrino Salınımı", "Neutrino Oscillations"),
+    "page_future": ("HL-LHC ve FCC", "HL-LHC & FCC"),
+    "sub_qcd": ("Partonlar, PDF'ler, gerçekten çarpışan enerji ve koşan αs",
+                "Partons, PDFs, the energy that really collides and the running αs"),
+    "sub_cp": ("CP ihlali, B salınımları, sin 2β ve CKM üçgeni", "CP violation, B oscillations, sin 2β and the CKM triangle"),
+    "sub_neutrino": ("Üç tür, PMNS karışımı, gerçek deneylerin mesafeleri", "Three flavours, PMNS mixing, real experiments' baselines"),
+    "sub_future": ("Gelecek çarpıştırıcılar aynı hesaplarla", "The next colliders, with the same calculators"),
+    "geo_alice": ("ALICE benzeri (0.5 T, TPC)", "ALICE-like (0.5 T, TPC)"),
+    "geo_lhcb": ("LHCb benzeri (ileri yön)", "LHCb-like (forward)"),
+    "layer_tpc": ("TPC", "TPC"),
+    "layer_trd": ("TRD", "TRD"),
+    "layer_tof": ("TOF", "TOF"),
+    "forward_note": ("LHCb ileri yönlü bir spektrometre (2 < η < 5): z–x görünümü, izler dipolde bükülür.",
+                     "LHCb is a forward spectrometer (2 < η < 5): z–x view, tracks bend in the dipole."),
+    "vertex_zoom": ("Tepe noktası büyüteci", "Vertex magnifier"),
+    "secondary_vtx": ("● ikincil tepe noktası (b)", "● secondary vertex (b)"),
+    "view_3d": ("3D", "3D"),
+    "drag_hint": ("sürükle: döndür · tekerlek: yakınlaştır", "drag: turn · wheel: zoom"),
+    "jet_members": ("Jetin parçacıkları", "Particles of the jet"),
+    "particles_n": ("parçacık", "particles"),
+    "displacement": ("Yer değiştirme", "Displacement"),
+    "jet_note": ("b jetlerinde parçacıklar ana tepe noktasından birkaç mm ötede başlar.",
+                 "In b jets the particles start a few mm away from the primary vertex."),
+    "all_channels": ("Tüm kanallar", "All channels"),
+    "mass_fit": ("Higgs kütlesi (uydurma)", "Higgs mass (fit)"),
+    "ch_ww": ("H → WW* → ℓνℓν", "H → WW* → ℓνℓν"),
+    "ch_tautau": ("H → ττ", "H → ττ"),
+    "ch_bb": ("VH, H → bb̄", "VH, H → bb̄"),
+    "axis_gg": ("m(γγ) (GeV)", "m(γγ) (GeV)"),
+    "axis_4l": ("m(4ℓ) (GeV)", "m(4ℓ) (GeV)"),
+    "axis_ww": ("m_T(ℓνℓν) (GeV)", "m_T(ℓνℓν) (GeV)"),
+    "axis_tautau": ("m(ττ) (GeV)", "m(ττ) (GeV)"),
+    "axis_bb": ("m(bb̄) (GeV)", "m(bb̄) (GeV)"),
+    "beam_protons": ("Protonlar", "Protons"),
+    "beam_ions": ("Kurşun iyonları", "Lead ions"),
+    "ion_word": ("çekirdek", "nucleus"),
+    "qcd_proton": ("Protonun içi", "Inside the proton"),
+    "qcd_pdf": ("PDF'ler", "PDFs"),
+    "qcd_shat": ("Gerçek enerji √ŝ", "Real energy √ŝ"),
+    "qcd_lumi": ("Parton ışınlığı", "Parton luminosity"),
+    "qcd_alphas": ("Koşan αs", "Running αs"),
+    "valence": ("değerlik", "valence"),
+    "gluons": ("gluonlar", "gluons"),
+    "sea_pairs": ("deniz çiftleri", "sea pairs"),
+    "sea_quarks": ("deniz kuarkları", "sea quarks"),
+    "momentum_share": ("Momentum payları", "Momentum shares"),
+    "parton_collisions": ("Gluon–gluon çarpışmaları (göreli)", "Gluon–gluon collisions (relative)"),
+    "frac_above": ("√ŝ > {m} olanlar", "With √ŝ > {m}"),
+    "median_shat": ("Ortanca √ŝ", "Median √ŝ"),
+    "confinement_zone": ("hapsolma bölgesi", "confinement region"),
+    "asymptotic_freedom": ("asimptotik özgürlük", "asymptotic freedom"),
+    "lumi_ratio": ("gg ışınlık oranı / 13.6 TeV", "gg luminosity ratio / 13.6 TeV"),
+    "ratio_text": ("{e} TeV / 13.6 TeV üretim oranı", "{e} TeV / 13.6 TeV production ratio"),
+    "alpha_s_label": ("αs (ölçekte)", "αs (at the scale)"),
+    "gluon_share": ("Gluonların momentum payı", "Gluons' momentum share"),
+    "sqrt_s_label": ("Proton çarpışma enerjisi √s", "Proton collision energy √s"),
+    "resolution_q": ("Çözünürlük Q", "Resolution Q"),
+    "cp_universe": ("Evren", "Universe"),
+    "cp_mixing": ("Salınım", "Oscillation"),
+    "cp_asym": ("CP asimetrisi", "CP asymmetry"),
+    "cp_ckm": ("CKM üçgeni", "CKM triangle"),
+    "early_universe": ("Büyük Patlama'dan hemen sonra", "Just after the Big Bang"),
+    "today": ("Bugün", "Today"),
+    "matter_left": ("geriye yalnızca madde kaldı", "only matter is left"),
+    "asym_ratio": ("1 000 000 001 kuark : 1 000 000 000 karşıt kuark", "1 000 000 001 quarks : 1 000 000 000 antiquarks"),
+    "matter": ("madde", "matter"),
+    "antimatter_word": ("karşıt madde", "antimatter"),
+    "unmixed": ("hâlâ B", "still B"),
+    "mixed": ("artık B̄", "now B̄"),
+    "osc_period": ("salınım periyodu", "oscillation period"),
+    "ckm_caption": ("Birim üçgen: CKM matrisinin birimlik koşulu. Kenarları ve açıları farklı bozunmalarla ölçülür; hepsi aynı üçgende buluşur.",
+                    "The unitarity triangle: a unitarity condition of the CKM matrix. Its sides and angles are measured in different decays; all meet in the same triangle."),
+    "time_speed": ("Zaman hızı", "Time speed"),
+    "nu_solar": ("Güneş problemi", "Solar problem"),
+    "nu_osc": ("Salınım", "Oscillation"),
+    "nu_order": ("Kütle sırası", "Mass ordering"),
+    "antineutrino": ("Karşıt nötrino", "Antineutrino"),
+    "exp_kamland": ("KamLAND", "KamLAND"),
+    "exp_juno": ("JUNO", "JUNO"),
+    "exp_t2k": ("T2K", "T2K"),
+    "exp_nova": ("NOvA", "NOvA"),
+    "exp_dune": ("DUNE", "DUNE"),
+    "exp_superk": ("Super-K (Dünya çapı)", "Super-K (Earth's diameter)"),
+    "normal_order": ("Normal sıra", "Normal ordering"),
+    "inverted_order": ("Ters sıra", "Inverted ordering"),
+    "solar_caption": ("Güneş'ten beklenen nötrinoların ölçülen oranı", "Measured fraction of the neutrinos expected from the Sun"),
+    "first_max": ("İlk salınım tepesi", "First oscillation maximum"),
+    "nu_energy": ("Nötrino enerjisi", "Neutrino energy"),
+    "fut_rings": ("Halkalar", "Rings"),
+    "fut_compare": ("Karşılaştırma", "Comparison"),
+    "fut_fccee": ("FCC-ee", "FCC-ee"),
+    "fut_magnets": ("Mıknatıslar", "Magnets"),
+    "lake_geneva": ("Cenevre Gölü", "Lake Geneva"),
+    "rings_note": ("Şematik: LHC ve önerilen FCC tüneli aynı ölçekte. FCC-ee için nihai kararın 2028'de verilmesi hedefleniyor.",
+                   "Schematic: the LHC and the proposed FCC tunnel at the same scale. A final decision on the FCC-ee is targeted for 2028."),
+    "cmp_energy": ("Çarpışma enerjisi", "Collision energy"),
+    "cmp_lumi": ("Işınlık", "Luminosity"),
+    "cmp_higgs": ("Yılda Higgs", "Higgs per year"),
+    "cmp_pileup": ("Pile-up", "Pile-up"),
+    "cmp_field": ("Dipol alanı", "Dipole field"),
+    "col_lhc": ("LHC Run 3", "LHC Run 3"),
+    "col_hllhc": ("HL-LHC (2030–)", "HL-LHC (2030–)"),
+    "col_fccee": ("FCC-ee (ZH, plan)", "FCC-ee (ZH, plan)"),
+    "col_fcchh": ("FCC-hh (plan)", "FCC-hh (plan)"),
+    "beam_energy_gev": ("Demet enerjisi (GeV)", "Beam energy (GeV)"),
+    "loss_per_turn_gev": ("Tur başına kayıp (GeV)", "Loss per turn (GeV)"),
+    "turn": ("tur", "turn"),
+    "dipole_field_t": ("Gereken dipol alanı (T)", "Dipole field needed (T)"),
+    "fcc_decision": ("FCC-ee kararı", "FCC-ee decision"),
+    "a_open_session": ("Oturum aç…", "Open session…"),
+    "a_save_session": ("Oturumu kaydet…", "Save session…"),
+    "a_pdf_report": ("Ders raporu (PDF)…", "Lesson report (PDF)…"),
+    "a_web": ("Web sürümü", "Web edition"),
+    "session_loaded": ("Oturum açıldı: {p}", "Session opened: {p}"),
+    "report_title": ("hadronz ders raporu", "hadronz lesson report"),
+    "report_generated": ("Oluşturuldu", "Generated"),
+    "lang_note": ("Ders, sözlük ve sınav metinleri şimdilik Türkçe ve İngilizce; diğer dillerde İngilizce gösterilir.",
+                  "Lesson, glossary and quiz texts are in Turkish and English for now; other languages show English."),
 }
+
+
+def _parse(raw):
+    out = {}
+    for line in raw.strip().splitlines():
+        if "|" in line:
+            k, v = line.split("|", 1)
+            out[k.strip()] = v
+    return out
+
+
+def _load_extra():
+    from . import i18n_ar_fa_zh as a, i18n_az_ru as b, i18n_de_fr_es as c
+    return {"az": _parse(b.AZ), "ru": _parse(b.RU), "de": _parse(c.DE), "fr": _parse(c.FR),
+            "es": _parse(c.ES), "ar": _parse(a.AR), "fa": _parse(a.FA), "zh": _parse(a.ZH)}
+
+
+EXTRA = _load_extra()
+
+
+def content_lang(lang):
+    """Language used for lessons, concepts, quiz and particle names."""
+    return lang if lang in ("tr", "en") else "en"
 
 
 def tr(lang, key, **kw):
     v = S.get(key)
     if v is None:
         return key
-    s = v[0] if lang == "tr" else v[1]
-    return s.format(**kw) if kw else s
+    if lang == "tr":
+        s = v[0]
+    else:
+        s = EXTRA.get(lang, {}).get(key, v[1])
+    try:
+        return s.format(**kw) if kw else s
+    except (KeyError, IndexError):
+        return v[1].format(**kw) if kw else v[1]
 
 
 CURRENT = {"lang": "tr"}
@@ -413,7 +568,7 @@ CURRENT = {"lang": "tr"}
 def up(s):
     """Upper case for labels: Turkish dotted/dotless i done right, Greek and symbols left alone."""
     out = []
-    turkish = CURRENT["lang"] == "tr"
+    turkish = CURRENT["lang"] in ("tr", "az")
     for ch in str(s):
         if ch == "i" and turkish:
             out.append("İ")

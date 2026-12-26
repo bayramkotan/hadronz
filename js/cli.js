@@ -61,8 +61,9 @@ function main(argv) {
   if (cmd === 'higgs') {
     const L = parseFloat(rest[0] || '10.1');
     const z = {};
-    for (const ch of ['gg', '4l']) z[ch] = H.higgs.significance(ch, H.higgs.countsAt(H.higgs.history(ch), ch, L), L);
-    console.log(`L = ${L} fb^-1   gamma-gamma ${z.gg.toFixed(2)} sigma   4 leptons ${z['4l'].toFixed(2)} sigma   combined ${H.higgs.combined(z.gg, z['4l']).toFixed(2)} sigma`);
+    for (const ch of H.HIGGS.ORDER) z[ch] = H.higgs.significance(ch, H.higgs.countsAt(H.higgs.history(ch), ch, L), L);
+    console.log(`L = ${L} fb^-1   ` + H.HIGGS.ORDER.map((ch) => `${ch} ${z[ch].toFixed(2)}`).join('   ') +
+      `   (sigma)   gamma-gamma + 4l ${H.higgs.combined(z.gg, z['4l']).toFixed(2)}   all ${H.higgs.combined(...Object.values(z)).toFixed(2)}`);
     return 0;
   }
   console.error(USAGE);

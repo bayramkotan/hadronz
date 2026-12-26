@@ -130,10 +130,16 @@ class Canvas(QWidget):
         p.setFont(self.th.font(size, weight, kind))
         p.setPen(self.th.c(color) if isinstance(color, str) else color)
         fm = QFontMetricsF(p.font())
+        wrap = False
         if w is None:
             w = fm.horizontalAdvance(s) + 4
+        elif fm.horizontalAdvance(s) + 4 > w:
+            wrap = True
         if h is None:
-            h = fm.height() + 2
+            if wrap:
+                h = fm.boundingRect(QRectF(0, 0, w, 10000), int(Qt.TextWordWrap), s).height() + 2
+            else:
+                h = fm.height() + 2
         r = QRectF(x, y, w, h)
         if align & Qt.AlignHCenter:
             r.moveLeft(x - w / 2)
@@ -143,7 +149,10 @@ class Canvas(QWidget):
             r.moveTop(y - h / 2)
         elif align & Qt.AlignBottom:
             r.moveTop(y - h)
-        p.drawText(r, int(align & (Qt.AlignHorizontal_Mask)) | int(Qt.AlignVCenter), s)
+        flags = int(align & (Qt.AlignHorizontal_Mask)) | int(Qt.AlignVCenter)
+        if wrap:
+            flags |= int(Qt.TextWordWrap)
+        p.drawText(r, flags, s)
         return r
 
     def sym(self, p, x, y, s, size, color="text", align=Qt.AlignHCenter | Qt.AlignVCenter):

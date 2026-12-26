@@ -1,17 +1,27 @@
 # hadronz
 
 **Particle physics, CERN and the LHC — learn by simulation.**
-A desktop app (Python + PySide6) with guided, step-by-step lessons in Turkish and English, plus the same
-physics core for Node and Rust.
+A desktop app (Python + PySide6) with twelve modules of guided, step-by-step lessons, plus the same physics
+core for Node, Rust (with a native window) and the browser.
+
+![Collision & Detector](https://raw.githubusercontent.com/bayramkotan/hadronz/main/docs/screenshots/event-display.png)
 
 ```
-pip install hadronz        # desktop app:  hadronz
-npm install -g hadronz     # Node CLI:     hadronz higgs 10.1
-cargo install hadronz      # Rust CLI:     hadronz chain
+pip install hadronz                        # desktop app:    hadronz
+npm install -g hadronz                     # Node CLI:       hadronz higgs 10.1
+cargo install hadronz                      # Rust CLI:       hadronz chain
+cargo install hadronz --features gui       # native window:  hadronz-gui
 ```
 
-Portable builds for Windows, macOS and Linux are attached to every
-[GitHub release](https://github.com/bayramkotan/hadronz/releases).
+Portable builds for Windows, macOS and Linux (the PySide6 app and the Rust window) are attached to every
+[GitHub release](https://github.com/bayramkotan/hadronz/releases). The **web edition** runs in the browser:
+<https://bayramkotan.github.io/hadronz/> (also attached to each release as a single HTML file).
+
+| | |
+|---|---|
+| ![CERN Complex](https://raw.githubusercontent.com/bayramkotan/hadronz/main/docs/screenshots/cern-complex.png) | ![Higgs Discovery](https://raw.githubusercontent.com/bayramkotan/hadronz/main/docs/screenshots/higgs-discovery.png) |
+| ![QCD & the Proton](https://raw.githubusercontent.com/bayramkotan/hadronz/main/docs/screenshots/qcd-proton.png) | ![Neutrino Oscillations](https://raw.githubusercontent.com/bayramkotan/hadronz/main/docs/screenshots/neutrino-oscillations.png) |
+| ![Rust window](https://raw.githubusercontent.com/bayramkotan/hadronz/main/docs/screenshots/rust-window.png) | ![Web edition](https://raw.githubusercontent.com/bayramkotan/hadronz/main/docs/screenshots/web-edition.png) |
 
 ## Modules
 
@@ -19,16 +29,26 @@ Portable builds for Windows, macOS and Linux are attached to every
 |---|--------|-------------|
 | 01 | **Standard Model** | 17 elementary particles as cards (mass, charge, spin, decays, who discovered them where), the mass ladder over 12 orders of magnitude, antimatter |
 | 02 | **Hadron Workshop** | Build hadrons from quarks and antiquarks; colour charge must balance; charge, baryon number, strangeness, and how 99% of the proton's mass is binding energy |
-| 03 | **CERN Complex** | Follow one proton from a hydrogen bottle through Linac4, the PS Booster, PS, SPS and into the LHC — live energy, γ, speed, "race to the Moon" lag, revolution frequency, dipole field; experiments, other facilities and the timeline up to LS3 and the HL-LHC |
+| 03 | **CERN Complex** | Follow one proton from a hydrogen bottle through Linac4, the PS Booster, PS, SPS and into the LHC — live energy, γ, speed, "race to the Moon" lag, revolution frequency, dipole field; the lead-ion path (Linac3 → LEIR → PS → SPS → LHC); ISOLDE, n_TOF, AD/ELENA, North Area, AWAKE; the timeline up to LS3 and the HL-LHC |
 | 04 | **LHC Ring** | Octants and two counter-rotating bunch trains, the twin-aperture dipole cross-section, energy ↔ field (p = 0.3·B·ρ), luminosity and pile-up calculator, synchrotron radiation of protons vs electrons (LEP) |
-| 05 | **Collision & Detector** | A small event generator (H→γγ, H→4ℓ, Z, W, tt̄, J/ψ, dijets, minimum bias) with pile-up, run through CMS-like or ATLAS-like detectors with real radii: helical tracks, curlers, b-jet secondary vertices, ECAL/HCAL deposits, muon chambers, MET, trigger, reconstruction and invariant masses; x–y, r–z and η–φ views |
-| 06 | **Higgs Discovery** | γγ and 4-lepton spectra fill up with luminosity (2011 hints → 4 July 2012 → beyond), sideband background fit, residuals, local p₀ scan, 3σ / 5σ |
+| 05 | **Collision & Detector** | A small event generator (H→γγ, H→4ℓ, Z, W, tt̄, J/ψ, dijets, minimum bias) with pile-up, run through CMS-, ATLAS-, ALICE- (TPC) or LHCb-like (forward spectrometer) detectors with real radii: helical tracks, curlers, b-jet secondary vertices with a vertex magnifier, endcaps, ECAL/HCAL deposits, muon chambers, MET, trigger, reconstruction and invariant masses; x–y, r–z, η–φ and a rotatable 3D view; click a jet to list its particles |
+| 06 | **Higgs Discovery** | γγ, 4ℓ, WW, ττ and bb̄ spectra fill up with luminosity (2011 hints → 4 July 2012 → beyond), sideband background fit, residuals, local p₀ scan, 3σ / 5σ, combined significance and a χ² mass fit with its uncertainty |
 | 07 | **Feynman Diagrams** | Twelve diagrams drawn line by line, with particles flowing: QED, beta and muon decay, Drell–Yan, W production, gluon exchange, tt̄, gluon fusion, VBF, H→γγ, H→ZZ*→4ℓ |
 | 08 | **Decay & Time** | Live Monte Carlo of the decay law, cosmic muons and time dilation, decay lengths at the LHC against detector layers, the lifetime ladder (27 orders of magnitude), a B⁰ decay chain |
+| 09 | **QCD & the Proton** | Inside the proton (valence, sea, gluons), parton distributions, the energy that really collides (√ŝ), gluon–gluon luminosity at 13.6 vs 100 TeV, the running of αs and asymptotic freedom |
+| 10 | **Matter & Antimatter** | Sakharov's conditions, B⁰ and B⁰ₛ oscillations, the time-dependent CP asymmetry (sin 2β) and the CKM unitarity triangle |
+| 11 | **Neutrino Oscillations** | The solar neutrino problem, three-flavour PMNS oscillations against the baselines of real experiments (KamLAND, JUNO, T2K, NOvA, DUNE, Super-K), mass ordering |
+| 12 | **HL-LHC & FCC** | LHC and the 90.7 km FCC ring to scale, collider comparison, FCC-ee synchrotron loss per stage, the dipole field each machine needs (the May 2026 European Strategy update; FCC-ee decision targeted for 2028) |
 
-Plus a **glossary** of 81 concepts (each with a plain-language version) and a **quiz**. Every element on screen
-is clickable and opens a concept card. Five themes, bundled Inter / Space Grotesk / JetBrains Mono fonts,
-text scaling, full menus, settings and update check.
+Plus a **glossary** of 103 concepts (each with a plain-language version) and a **quiz** of 40 questions. Every
+element on screen is clickable and opens a concept card. Lessons can be saved and reopened as `.hadronz`
+sessions, and any module can be printed as a **PDF lesson report** (current view, every step, its concepts).
+Five themes, bundled Inter / Space Grotesk / JetBrains Mono fonts, text scaling, full menus, settings and update
+check.
+
+Interface languages: Türkçe, English, Azərbaycanca, Deutsch, Français, Español, Русский, العربية, فارسی, 中文
+(right-to-left layout for Arabic and Persian). Lesson, glossary and quiz texts are in Turkish and English;
+other languages show the English texts.
 
 ## Command line
 
@@ -52,7 +72,8 @@ order, so the same seed gives the same collision everywhere; `tests/golden.json`
 ## Türkçe
 
 hadronz; parçacık fiziğini, CERN'i ve LHC'yi adım adım derslerle, tıklanabilir kavram kartlarıyla ve gerçek
-değerlerle çalışan simülasyonlarla öğreten bir masaüstü uygulamasıdır. Arayüz Türkçe ve İngilizcedir.
+değerlerle çalışan simülasyonlarla öğreten bir masaüstü uygulamasıdır. On iki modül; dersler Türkçe ve
+İngilizce, arayüz on dilde. Aynı çekirdek Node, Rust (yerel pencere) ve tarayıcıda da çalışır.
 
 ## Development
 
@@ -61,6 +82,8 @@ pip install -e ".[dev]"
 QT_QPA_PLATFORM=offscreen python -m pytest -q
 node js/test.js
 cargo test
+cargo run --features gui --bin hadronz-gui     # native window
+python tools/build_web.py                      # web edition -> web/dist/index.html
 ```
 
 MIT © Bayram Kotan

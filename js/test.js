@@ -45,7 +45,7 @@ check('accelerator chain', () => {
     }
   });
 });
-for (const ch of ['gg', '4l']) {
+for (const ch of H.HIGGS.ORDER) {
   check(`higgs ${ch}`, () => {
     const hist = H.higgs.history(ch);
     const c = H.higgs.countsAt(hist, ch, 10.1);

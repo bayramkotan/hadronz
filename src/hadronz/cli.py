@@ -58,12 +58,14 @@ def _cmd_event(a):
 
 def _cmd_higgs(a):
     from .core import higgs as H
-    out = {}
-    for ch in ("gg", "4l"):
-        out[ch] = H.significance(ch, H.counts_at(H.history(ch), ch, a.lumi), a.lumi)
+    out = {ch: H.significance(ch, H.counts_at(H.history(ch), ch, a.lumi), a.lumi) for ch in H.ORDER}
     zc = H.combined(out["gg"], out["4l"])
-    print(f"L = {a.lumi:g} fb^-1   gamma-gamma {out['gg']:.2f} sigma   4 leptons {out['4l']:.2f} sigma   "
-          f"combined {zc:.2f} sigma   p0 = {H.p0(zc):.2e}")
+    print(f"L = {a.lumi:g} fb^-1   " + "   ".join(f"{ch} {z:.2f}" for ch, z in out.items()) + " (sigma)")
+    print(f"gamma-gamma + 4 leptons {zc:.2f} sigma (p0 = {H.p0(zc):.2e})   all channels "
+          f"{H.combined_all(out.values()):.2f} sigma")
+    if a.lumi >= 3:
+        m, lo, hi, mu, _c = H.fit_mass("gg", H.counts_at(H.history("gg"), "gg", a.lumi), a.lumi)
+        print(f"m_H (gamma-gamma fit) = {m:.2f} -{lo:.2f} +{hi:.2f} GeV, signal strength {mu:.2f}")
     return 0
 
 

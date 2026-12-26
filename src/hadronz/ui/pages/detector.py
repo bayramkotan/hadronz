@@ -10,12 +10,14 @@ from ...core import detector as D, events as E, kin, particles as P
 from ..widgets import Canvas, fmt_sci
 from ...core.i18n import up
 from .base import Page
+from .detector_views import JetDialog, ThreeDCanvas, paint_forward, paint_vertex_inset
 
 TRACK_COL = {"e": "t_e", "mu": "t_mu", "gamma": "t_gamma", "had": "t_had", "pu": "t_pu"}
 LAYER_COL = {"beampipe": "beampipe", "pixel": "pixel", "strip": "strip", "trt": "trt", "ecal": "ecal",
-             "hcal": "hcal", "solenoid": "solenoid", "muon": "muon"}
+             "hcal": "hcal", "solenoid": "solenoid", "muon": "muon", "tpc": "strip", "trd": "trt", "tof": "pixel"}
 LAYER_CONCEPT = {"beampipe": "vacuum", "pixel": "pixel", "strip": "tracker", "trt": "trt", "ecal": "ecal",
-                 "hcal": "hcal", "solenoid": "solenoid", "muon": "muon_chamber"}
+                 "hcal": "hcal", "solenoid": "solenoid", "muon": "muon_chamber", "tpc": "tpc", "trd": "trt",
+                 "tof": "tof"}
 
 
 def kind_of(key, tag):
@@ -59,6 +61,16 @@ class XYCanvas(Canvas):
         return M, f, cx, cy, R
 
     def paint(self, p, w, h):
+        th = self.th
+        pg = self.page
+        geo = D.GEOMETRIES[pg.geo]
+        if geo.get("forward"):
+            paint_forward(self, p, w, h)
+            return
+        self.paint_xy(p, w, h)
+        paint_vertex_inset(self, p, QRectF(12, h - 172, 160, 160))
+
+    def paint_xy(self, p, w, h):
         th = self.th
         pg = self.page
         geo = D.GEOMETRIES[pg.geo]
@@ -182,6 +194,8 @@ class XYCanvas(Canvas):
                 continue
             frac = prog if st == smin else 1.0
             L = D.layer(D.GEOMETRIES[pg.geo], kind)
+            if L is None:
+                continue
             r0 = f(L["r0"])
             depth = R * (0.10 if kind == "ecal" else 0.12)
             for d in sim["deposits"]:
@@ -250,8 +264,11 @@ class XYCanvas(Canvas):
                     sign = "" if obj["type"] == "gamma" else ("⁺" if obj["q"] > 0 else "⁻")
                     lab = f"{sym}{sign} {kin.pt(v):.0f}"
                     col = TRACK_COL[obj["type"]]
-                self.text(p, q.x(), q.y(), lab + " GeV", 9.5, col, QFont.DemiBold, "mono",
-                          Qt.AlignHCenter | Qt.AlignVCenter)
+                r_ = self.text(p, q.x(), q.y(), lab + " GeV", 9.5, col, QFont.DemiBold, "mono",
+                               Qt.AlignHCenter | Qt.AlignVCenter)
+                if obj["type"] == "jet":
+                    self.add_hit(r_.adjusted(-6, -4, 6, 4), ("jet", reco["jets"].index(obj)),
+                                 pg.T("jet_members"))
 
     def on_hover(self, payload):
         pass
@@ -267,8 +284,15 @@ class RZCanvas(Canvas):
         th = self.th
         pg = self.page
         geo = D.GEOMETRIES[pg.geo]
+        if geo.get("forward"):
+            p.setPen(QPen(th.c("line"), 1))
+            p.setBrush(th.c("panel"))
+            p.drawRoundedRect(QRectF(0, 0, w, h), 8, 8)
+            self.text(p, w / 2, h / 2, pg.T("forward_note"), 9, "muted", QFont.Normal, "ui",
+                      Qt.AlignHCenter | Qt.AlignVCenter, w=w - 20)
+            return
         rmax = geo["layers"][-1]["r1"] * 1.05
-        zmax = 11.0 if pg.geo == "atlas" else 7.5
+        zmax = {"atlas": 23.0, "cms": 11.0, "alice": 6.5}.get(pg.geo, 11.0)
         cx, cy = w / 2, h / 2
         sx = (w / 2 - 8) / zmax
         sy = (h / 2 - 8) / rmax
@@ -276,7 +300,9 @@ class RZCanvas(Canvas):
         p.setBrush(th.c("panel"))
         p.drawRoundedRect(QRectF(0, 0, w, h), 8, 8)
         zl = {"beampipe": 7.0, "pixel": 0.6, "strip": 2.7, "trt": 2.7, "ecal": 3.2, "hcal": 4.4,
-              "solenoid": 6.3, "muon": 10.0 if pg.geo == "atlas" else 6.6}
+              "solenoid": 6.3, "muon": 10.0 if pg.geo == "atlas" else 6.6, "tpc": 2.5, "trd": 3.5, "tof": 3.7}
+        if pg.geo == "alice":
+            zl.update({"ecal": 3.0, "solenoid": 6.0, "pixel": 0.75})
         for L in geo["layers"]:
             key = L["key"]
             zz = zl[key]
@@ -291,6 +317,15 @@ class RZCanvas(Canvas):
                 p.setPen(Qt.NoPen)
                 p.setBrush(th.c(LAYER_COL[key], 0.28))
                 p.drawRect(rect)
+        for ec in geo.get("endcaps", []):
+            for sz in (-1, 1):
+                for sr in (-1, 1):
+                    z0, z1 = sorted((sz * ec["z0"], sz * ec["z1"]))
+                    r0, r1 = sorted((sr * ec["r0"], sr * ec["r1"]))
+                    rect = QRectF(cx + z0 * sx, cy - r1 * sy, (z1 - z0) * sx, (r1 - r0) * sy)
+                    p.setPen(Qt.NoPen)
+                    p.setBrush(th.c(LAYER_COL[ec["key"]], 0.42))
+                    p.drawRect(rect)
         p.setPen(QPen(th.c("muted", 0.5), 1, Qt.DashLine))
         p.drawLine(QPointF(4, cy), QPointF(w - 4, cy))
         sim = pg.sim
@@ -329,7 +364,10 @@ class LegoCanvas(Canvas):
         sim = pg.sim
         if not sim or pg.stage < 3:
             return
-        grid, n_eta, n_phi = D.towers(sim["deposits"])
+        if sim.get("forward"):
+            grid, n_eta, n_phi = D.towers(sim["deposits"], eta_max=5.0, eta_min=2.0)
+        else:
+            grid, n_eta, n_phi = D.towers(sim["deposits"])
         L, T, W, H = 26, 22, w - 36, h - 34
         cw, ch = W / n_eta, H / n_phi
         emax = max((a + b for a, b in grid.values()), default=1.0)
@@ -374,7 +412,10 @@ class DetectorPage(Page):
         self.cb_geo = QComboBox()
         self.cb_geo.addItem(self.T("geo_cms"), "cms")
         self.cb_geo.addItem(self.T("geo_atlas"), "atlas")
-        self.cb_geo.setCurrentIndex(0 if self.geo == "cms" else 1)
+        self.cb_geo.addItem(self.T("geo_alice"), "alice")
+        self.cb_geo.addItem(self.T("geo_lhcb"), "lhcb")
+        self.cb_geo.setCurrentIndex(max(0, ["cms", "atlas", "alice", "lhcb"].index(self.geo)
+                                        if self.geo in ("cms", "atlas", "alice", "lhcb") else 0))
         self.cb_geo.currentIndexChanged.connect(self._geo)
         self.sp_pu = QSpinBox()
         self.sp_pu.setRange(0, 80)
@@ -386,13 +427,19 @@ class DetectorPage(Page):
         self.btn_new.clicked.connect(self.new_event)
         self.cb_proc.setMinimumWidth(int(170 * self.th.scale))
         self.cb_geo.setMinimumWidth(int(180 * self.th.scale))
-        for wdg in (self.cb_proc, self.cb_geo, self.sp_pu, self.btn_new):
+        self.btn_3d = QPushButton(self.T("view_3d"))
+        self.btn_3d.setCheckable(True)
+        self.btn_3d.toggled.connect(self._toggle_3d)
+        for wdg in (self.cb_proc, self.cb_geo, self.sp_pu, self.btn_3d, self.btn_new):
             self.toolbar.addWidget(wdg)
         row = QHBoxLayout()
         row.setSpacing(14)
         self.xy = XYCanvas(self)
         self.xy.clicked.connect(self._click)
         row.addWidget(self.xy, 3)
+        self.d3 = ThreeDCanvas(self)
+        self.d3.hide()
+        row.addWidget(self.d3, 3)
         side = QVBoxLayout()
         side.setSpacing(10)
         self.rz = RZCanvas(self)
@@ -421,6 +468,14 @@ class DetectorPage(Page):
     def generate(self):
         self.ev = E.generate(self.process, self.seed, self.pileup)
         self.sim = D.simulate(self.ev, self.geo, float(self.ctx.settings.get("b_scale", 1.0)))
+        if D.GEOMETRIES[self.geo].get("forward"):
+            # only a few per cent of collisions throw their products into LHCb's cone: look for one
+            for _ in range(60):
+                if any(t["prompt"] for t in self.sim["tracks"]) or self.sim["reco"]["masses"]:
+                    break
+                self.seed += 1
+                self.ev = E.generate(self.process, self.seed, self.pileup)
+                self.sim = D.simulate(self.ev, self.geo)
         self.xy.selected = None
         self.sel_label.setText("")
         self.refresh_info()
@@ -431,6 +486,10 @@ class DetectorPage(Page):
         self.stage = 8
         self.progress = 1.0
         self.generate()
+
+    def _toggle_3d(self, on):
+        self.xy.setVisible(not on)
+        self.d3.setVisible(on)
 
     def _proc(self, _i):
         self.process = self.cb_proc.currentData()
@@ -450,6 +509,8 @@ class DetectorPage(Page):
             self.ctx.show_concept(LAYER_CONCEPT[val])
         elif kind == "concept":
             self.ctx.show_concept(val)
+        elif kind == "jet":
+            JetDialog(self, self.sim["reco"]["jets"][val]).exec()
         elif kind == "track":
             self.xy.selected = val
             part = self.ev.particles[val]
@@ -471,6 +532,15 @@ class DetectorPage(Page):
     def apply_state(self, state, index):
         self.stage = int(state.get("stage", 8))
         self.progress = 0.0
+        geos = ["cms", "atlas", "alice", "lhcb"]
+        want = state.get("geo")
+        if want and want != self.geo:
+            if getattr(self, "_geo_before", None) is None:
+                self._geo_before = self.geo
+            self.cb_geo.setCurrentIndex(geos.index(want))
+        elif not want and getattr(self, "_geo_before", None):
+            back, self._geo_before = self._geo_before, None
+            self.cb_geo.setCurrentIndex(geos.index(back))
         if index == 0:
             self.generate()
 

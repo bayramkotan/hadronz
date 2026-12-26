@@ -476,43 +476,69 @@ pub fn prompt_mass(ev: &Event) -> f64 {
 }
 
 // ------------------------------------------------------------------ Higgs pseudo-data
+pub const HIGGS_JSON: &str = include_str!("../src/hadronz/data/higgs_channels.json");
+
 pub mod higgs {
     use super::Rng;
+    use serde_json::Value;
     pub const M_H: f64 = 125.20;
     pub const LMAX: f64 = 30.0;
     pub const NSTEP: usize = 300;
 
-    pub fn seed(ch: &str) -> u64 {
-        if ch == "gg" { 2364 } else { 2365 }
+    fn spec() -> Value {
+        serde_json::from_str(super::HIGGS_JSON).expect("higgs_channels.json")
     }
-    fn params(ch: &str) -> (f64, f64, f64, f64, f64) {
-        // lo, hi, width, signal per fb^-1, resolution
-        if ch == "gg" { (100.0, 160.0, 1.0, 40.0, 1.7) } else { (70.0, 180.0, 2.0, 0.7, 1.6) }
+    pub fn order() -> Vec<String> {
+        spec()["order"].as_array().unwrap().iter().map(|v| v.as_str().unwrap().to_string()).collect()
+    }
+    fn ch_spec(ch: &str) -> Value {
+        spec()["channels"][ch].clone()
+    }
+    fn f(c: &Value, k: &str) -> f64 {
+        c[k].as_f64().unwrap()
+    }
+    pub fn seed(ch: &str) -> u64 {
+        ch_spec(ch)["seed"].as_u64().unwrap()
+    }
+    pub fn peak(ch: &str) -> f64 {
+        ch_spec(ch)["mu"].as_f64().unwrap_or(M_H)
     }
     fn gpdf(x: f64, mu: f64, s: f64) -> f64 {
         (-0.5 * ((x - mu) / s).powi(2)).exp() / (s * (2.0 * std::f64::consts::PI).sqrt())
     }
     pub fn centers(ch: &str) -> Vec<f64> {
-        let (lo, hi, w, _, _) = params(ch);
+        let c = ch_spec(ch);
+        let (lo, hi, w) = (f(&c, "lo"), f(&c, "hi"), f(&c, "width"));
         let n = ((hi - lo) / w).round() as usize;
         (0..n).map(|i| lo + (i as f64 + 0.5) * w).collect()
     }
-    pub fn expected_bg(ch: &str, m: f64) -> f64 {
-        let (lo, _, w, _, _) = params(ch);
-        if ch == "gg" {
-            return 284.0 * (-(m - lo) / 32.0).exp() * w;
+    fn bg_one(c: &Value, m: f64) -> f64 {
+        let (lo, w) = (f(c, "lo"), f(c, "width"));
+        let mut total = 0.0;
+        for comp in c["bg"].as_array().unwrap() {
+            let a = comp.as_array().unwrap();
+            let p = |i: usize| a[i].as_f64().unwrap();
+            match a[0].as_str().unwrap() {
+                "exp" => total += p(1) * (-(m - lo) / p(2)).exp() * w,
+                "gauss" => total += p(1) * gpdf(m, p(2), p(3)) * w,
+                "sigmoid" => total += p(1) / (1.0 + (-(m - p(2)) / p(3)).exp()) * w,
+                _ => total += p(1) * w,
+            }
         }
-        let z = 1.2 * gpdf(m, 91.19, 1.6) * w;
-        let zz = 0.25 / (1.0 + (-(m - 182.0) / 4.0).exp()) * w;
-        z + zz + 0.03 * w
+        total
+    }
+    pub fn expected_bg(ch: &str, m: f64) -> f64 {
+        bg_one(&ch_spec(ch), m)
     }
     pub fn expected_sig(ch: &str, m: f64) -> f64 {
-        let (_, _, w, s, res) = params(ch);
-        s * gpdf(m, M_H, res) * w
+        let c = ch_spec(ch);
+        f(&c, "sig") * gpdf(m, peak(ch), f(&c, "res")) * f(&c, "width")
     }
     pub fn history(ch: &str) -> Vec<Vec<i64>> {
+        let c = ch_spec(ch);
         let mut rng = Rng::new(seed(ch));
         let xs = centers(ch);
+        let (sig, res, w, mu) = (f(&c, "sig"), f(&c, "res"), f(&c, "width"), peak(ch));
         let mut counts = vec![0i64; xs.len()];
         let mut out = Vec::with_capacity(NSTEP);
         let mut prev = 0.0;
@@ -521,7 +547,7 @@ pub mod higgs {
             let dl = l - prev;
             prev = l;
             for (j, m) in xs.iter().enumerate() {
-                let lam = expected_bg(ch, *m) * dl + expected_sig(ch, *m) * dl;
+                let lam = bg_one(&c, *m) * dl + sig * gpdf(*m, mu, res) * w * dl;
                 counts[j] += rng.poisson(lam);
             }
             out.push(counts.clone());
@@ -535,15 +561,17 @@ pub mod higgs {
         }
         hist[(i as usize).min(NSTEP - 1)].clone()
     }
-    fn background(ch: &str, counts: &[i64], lumi: f64) -> Vec<f64> {
+    pub fn background(ch: &str, counts: &[i64], lumi: f64) -> Vec<f64> {
+        let c = ch_spec(ch);
         let xs = centers(ch);
-        if ch != "gg" {
-            return xs.iter().map(|m| expected_bg(ch, *m) * lumi).collect();
+        if c["fit"].as_str() != Some("sideband") {
+            return xs.iter().map(|m| bg_one(&c, *m) * lumi).collect();
         }
-        let lo = params(ch).0;
+        let lo = f(&c, "lo");
+        let mask = c["mask"].as_f64().unwrap_or(6.0);
         let (mut sw, mut swx, mut swy, mut swxx, mut swxy) = (0.0, 0.0, 0.0, 0.0, 0.0);
         for (m, n) in xs.iter().zip(counts) {
-            if (m - M_H).abs() < 6.0 || *n <= 0 {
+            if (m - M_H).abs() < mask || *n <= 0 {
                 continue;
             }
             let x = m - lo;
@@ -572,12 +600,14 @@ pub mod higgs {
         (2.0 * ((s + b) * (1.0 + s / b).ln() - s)).max(0.0).sqrt()
     }
     pub fn significance(ch: &str, counts: &[i64], lumi: f64) -> f64 {
-        let (_, _, w, _, res) = params(ch);
+        let c = ch_spec(ch);
+        let (w, res, win) = (f(&c, "width"), f(&c, "res"), f(&c, "window"));
+        let mh = peak(ch);
         let bg = background(ch, counts, lumi);
-        let half = if ch == "gg" { 1.5 * res } else { 2.0 * res };
+        let half = win * res;
         let (mut n, mut b) = (0.0, 0.0);
         for ((m, k), bb) in centers(ch).iter().zip(counts).zip(bg.iter()) {
-            if (m - M_H).abs() <= half + 0.5 * w {
+            if (m - mh).abs() <= half + 0.5 * w {
                 n += *k as f64;
                 b += bb;
             }
@@ -642,7 +672,8 @@ mod tests {
     #[test]
     fn higgs_matches() {
         let g = golden();
-        for ch in ["gg", "4l"] {
+        for ch in higgs::order() {
+            let ch = ch.as_str();
             let hist = higgs::history(ch);
             let c = higgs::counts_at(&hist, ch, 10.1);
             let want: Vec<i64> =

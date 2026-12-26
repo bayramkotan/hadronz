@@ -19,7 +19,8 @@ from .dialogs import (AboutDialog, ParticleDialog, SettingsDialog, ShortcutsDial
 from .widgets import ConceptPopup, Narration, hair, rich
 
 NAV_ICONS = {"sm": "◆", "hadron": "◎", "complex": "⌁", "ring": "◯", "detector": "✳", "higgs": "⌇",
-             "feynman": "∿", "decay": "⧗", "glossary": "¶", "quiz": "?"}
+             "feynman": "∿", "decay": "⧗", "qcd": "⊛", "cp": "⇄", "neutrino": "ν", "future": "⊕",
+             "glossary": "¶", "quiz": "?"}
 
 
 class Ctx:
@@ -137,6 +138,7 @@ class MainWindow(QMainWindow):
         from ..core import i18n
         i18n.CURRENT["lang"] = lang
         app = QApplication.instance()
+        app.setLayoutDirection(Qt.RightToLeft if lang in i18n.RTL else Qt.LeftToRight)
         app.setStyleSheet(self.ctx.theme.qss())
         old = self.centralWidget()
         root = QWidget()
@@ -232,12 +234,13 @@ class MainWindow(QMainWindow):
         self.show_page(start if start in PAGES + ["glossary", "quiz"] else "sm")
 
     def make_page(self, key):
-        from .pages import (complex as complex_, decay, detector, feynman, glossary, hadron, higgs,
-                            quiz, ring, sm)
+        from .pages import (complex as complex_, cp, decay, detector, feynman, future, glossary, hadron,
+                            higgs, neutrino, qcd, quiz, ring, sm)
         cls = {"sm": sm.SMPage, "hadron": hadron.HadronPage, "complex": complex_.ComplexPage,
                "ring": ring.RingPage, "detector": detector.DetectorPage, "higgs": higgs.HiggsPage,
                "feynman": feynman.FeynmanPage, "decay": decay.DecayPage,
-               "glossary": glossary.GlossaryPage, "quiz": quiz.QuizPage}[key]
+               "qcd": qcd.QCDPage, "cp": cp.CPPage, "neutrino": neutrino.NeutrinoPage,
+               "future": future.FuturePage, "glossary": glossary.GlossaryPage, "quiz": quiz.QuizPage}[key]
         page = cls(self.ctx)
         self.stack.addWidget(page)
         self.pages[key] = page
@@ -249,6 +252,10 @@ class MainWindow(QMainWindow):
         mb = self.menuBar()
         mb.clear()
         m = mb.addMenu(tr(lang, "m_file"))
+        self._act(m, "a_open_session", self.open_session, "Ctrl+O")
+        self._act(m, "a_save_session", self.save_session, "Ctrl+S")
+        m.addSeparator()
+        self._act(m, "a_pdf_report", self.pdf_report, "Ctrl+P")
         self._act(m, "a_export_png", self.export_png, "Ctrl+Shift+S")
         self._act(m, "a_export_event", self.export_event, "Ctrl+E")
         m.addSeparator()
@@ -294,7 +301,8 @@ class MainWindow(QMainWindow):
         m = mb.addMenu(tr(lang, "m_modules"))
         for i, k in enumerate(PAGES):
             a = QAction(f"{i + 1:02d}  " + tr(lang, "page_" + k).replace("&", "&&"), self)
-            a.setShortcut(QKeySequence(f"Ctrl+{i + 1}"))
+            if i < 9:
+                a.setShortcut(QKeySequence(f"Ctrl+{i + 1}"))
             a.triggered.connect(lambda _=False, kk=k: self.show_page(kk))
             m.addAction(a)
         m = mb.addMenu(tr(lang, "m_learn"))
@@ -308,6 +316,7 @@ class MainWindow(QMainWindow):
         self._act(m, "a_check_updates", lambda: UpdateDialog(self.ctx, self).exec())
         self._act(m, "a_release_notes", lambda: webbrowser.open(updates.REPO_URL + "/releases"))
         self._act(m, "a_report", lambda: webbrowser.open(updates.REPO_URL + "/issues"))
+        self._act(m, "a_web", lambda: webbrowser.open(updates.WEB_URL))
         self._act(m, "a_sources", lambda: webbrowser.open("https://pdg.lbl.gov/"))
         m.addSeparator()
         self._act(m, "a_about", lambda: AboutDialog(self.ctx, self).exec())
@@ -522,6 +531,40 @@ class MainWindow(QMainWindow):
         if path:
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(data, f, ensure_ascii=False, indent=1)
+            self.ctx.status(tr(self.ctx.lang, "saved_to", p=path))
+
+    # ------------------------------------------------------------------ sessions and reports
+    def session_data(self):
+        from . import session
+        return session.collect(self)
+
+    def save_session(self):
+        from . import session
+        path, _ = QFileDialog.getSaveFileName(self, tr(self.ctx.lang, "a_save_session"),
+                                              "lesson.hadronz", "hadronz (*.hadronz)")
+        if path:
+            if not path.endswith(".hadronz"):
+                path += ".hadronz"
+            session.save(self, path)
+            self.ctx.status(tr(self.ctx.lang, "saved_to", p=path))
+
+    def open_session(self, path=None):
+        from . import session
+        if not path:
+            path, _ = QFileDialog.getOpenFileName(self, tr(self.ctx.lang, "a_open_session"), "",
+                                                  "hadronz (*.hadronz)")
+        if path:
+            session.load(self, path)
+            self.ctx.status(tr(self.ctx.lang, "session_loaded", p=path))
+
+    def pdf_report(self, path=None):
+        from . import report
+        if not path:
+            key = self.current.key if self.current else "hadronz"
+            path, _ = QFileDialog.getSaveFileName(self, tr(self.ctx.lang, "a_pdf_report"),
+                                                  f"hadronz-{key}.pdf", "PDF (*.pdf)")
+        if path:
+            report.write(self, path)
             self.ctx.status(tr(self.ctx.lang, "saved_to", p=path))
 
     def keyPressEvent(self, e):

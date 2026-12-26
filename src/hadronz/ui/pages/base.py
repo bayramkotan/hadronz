@@ -32,6 +32,7 @@ class Page(QWidget):
         self.title.setObjectName("Title")
         self.subtitle = QLabel(tr(self.lang, "sub_" + self.key))
         self.subtitle.setObjectName("Subtitle")
+        self.subtitle.setWordWrap(True)
         titles.addWidget(self.eyebrow)
         titles.addWidget(self.title)
         titles.addWidget(self.subtitle)

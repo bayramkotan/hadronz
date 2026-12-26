@@ -679,3 +679,6 @@ def steps(page):
 def text(step, lang):
     t = step.get(lang) or step["en"]
     return t[0], t[1]
+
+
+from . import lessons_more  # noqa: E402,F401  (steps and modules added in v0.0.2)

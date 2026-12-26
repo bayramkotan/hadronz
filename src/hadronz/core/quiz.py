@@ -122,6 +122,63 @@ _q("decay", "btag", 1,
    ("How are b jets recognised?",
     ["With the muon chambers", "By a secondary vertex a few mm away", "By very large MET", "By the HCAL colour"]))
 
+# ---------------------------------------------------------------- v0.0.2 modules
+_q("qcd", "pdf", 1,
+   ("Protonun içinde momentumun yaklaşık ne kadarını gluonlar taşır?", ["%5", "~%45", "%90", "Hiç"]),
+   ("Roughly how much of the proton's momentum do gluons carry?", ["5%", "~45%", "90%", "None"]))
+_q("qcd", "parton_luminosity", 2,
+   ("13.6 TeV'lik bir çarpışmada gerçekten çarpışan enerji neden çoğu zaman çok daha küçüktür?",
+    ["Protonlar yavaşlar", "Mıknatıslar zayıflar", "Partonlar momentumun yalnızca bir kesrini taşır",
+     "Detektör enerjiyi kaybeder"]),
+   ("Why is the energy that really collides in a 13.6 TeV collision usually much smaller?",
+    ["The protons slow down", "The magnets weaken", "Partons carry only a fraction of the momentum",
+     "The detector loses energy"]))
+_q("qcd", "alpha_s_running", 0,
+   ("Güçlü bağlaşım αs yüksek enerjide ne olur?", ["Küçülür (asimptotik özgürlük)", "Büyür", "Sabit kalır",
+                                                    "Sıfır olur"]),
+   ("What happens to the strong coupling αs at high energy?", ["It shrinks (asymptotic freedom)", "It grows",
+                                                                "It stays constant", "It becomes zero"]))
+_q("cp", "sakharov", 3,
+   ("Evrende madde fazlalığı için Sakharov'un koşullarından biri hangisidir?",
+    ["Işık hızının değişmesi", "Kütleçekiminin yokluğu", "Nötrinoların kütlesizliği", "CP ihlali"]),
+   ("Which of these is one of Sakharov's conditions for a matter excess in the universe?",
+    ["A changing speed of light", "No gravity", "Massless neutrinos", "CP violation"]))
+_q("cp", "b_mixing", 1,
+   ("Hangi mezon saniyede trilyonlarca kez karşıt parçacığına dönüşür?", ["π⁰", "B⁰ₛ", "K⁺", "J/ψ"]),
+   ("Which meson turns into its antiparticle trillions of times a second?", ["π⁰", "B⁰ₛ", "K⁺", "J/ψ"]))
+_q("cp", "ckm", 2,
+   ("Kuark türleri arasındaki karışımı hangi matris tanımlar?", ["PMNS", "Pauli", "CKM", "Dirac"]),
+   ("Which matrix describes the mixing between quark flavours?", ["PMNS", "Pauli", "CKM", "Dirac"]))
+_q("neutrino", "neutrino_oscillation", 0,
+   ("Nötrino salınımı neyi kanıtlar?", ["Nötrinoların kütlesi vardır", "Nötrinolar ışıktan hızlıdır",
+                                       "Nötrinolar elektrik yüklüdür", "Güneş sönmektedir"]),
+   ("What does neutrino oscillation prove?", ["Neutrinos have mass", "Neutrinos are faster than light",
+                                               "Neutrinos are electrically charged", "The Sun is going out"]))
+_q("neutrino", "neutrino_oscillation", 2,
+   ("Bir salınım deneyinde hangi oran belirleyicidir?", ["E × L", "E²", "L / E", "L²"]),
+   ("Which ratio matters in an oscillation experiment?", ["E × L", "E²", "L / E", "L²"]))
+_q("neutrino", "pmns", 1,
+   ("Nötrino türleri ile kütle durumları arasındaki karışımı hangi matris tanımlar?",
+    ["CKM", "PMNS", "Lorentz", "Higgs"]),
+   ("Which matrix describes the mixing between neutrino flavours and mass states?",
+    ["CKM", "PMNS", "Lorentz", "Higgs"]))
+_q("future", "hl_lhc", 3,
+   ("HL-LHC, LHC'nin şimdiye kadar topladığı verinin yaklaşık kaç katını hedefler?",
+    ["Yarısı", "Aynısı", "2 katı", "~5–6 katı (3000 fb⁻¹)"]),
+   ("Roughly how many times the LHC's data so far does the HL-LHC aim for?",
+    ["Half", "The same", "Twice", "~5–6 times (3000 fb⁻¹)"]))
+_q("future", "fcc_ee", 0,
+   ("FCC-ee'de elektronlar neden dev bir halkaya ihtiyaç duyar?",
+    ["Sinkrotron ışınımı kaybı yarıçapla azalır", "Daha çok dedektör sığar", "Göl suyu soğutur",
+     "Elektronlar ağırdır"]),
+   ("Why do electrons need a huge ring in FCC-ee?",
+    ["Synchrotron loss falls with the radius", "More detectors fit", "The lake water cools it",
+     "Electrons are heavy"]))
+_q("future", "nb3sn", 2,
+   ("FCC-hh'nin ~14 T mıknatısları için hangi süperiletken öne çıkıyor?", ["Bakır", "NbTi", "Nb₃Sn", "Alüminyum"]),
+   ("Which superconductor is the leading choice for FCC-hh's ~14 T magnets?",
+    ["Copper", "NbTi", "Nb₃Sn", "Aluminium"]))
+
 # a couple of concept keys above are diagram keys; map them to glossary entries
 for q in Q:
     if q["concept"] == "ggf":

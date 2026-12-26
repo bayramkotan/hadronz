@@ -18,7 +18,11 @@ PSB_C, PSB_R = (0.12, 0.84), 0.035
 LINAC = [(0.015, 0.985), (0.088, 0.87)]
 EXP_ANGLE = {"atlas": 100.0, "alice": 196.0, "cms": 285.0, "lhcb": 48.0}
 OTHERS = [("isolde", "m_isolde", (0.05, 0.70)), ("antimatter_factory", "m_ad", (0.32, 0.88)),
-          ("ps", "m_ntof", (0.21, 0.45)), ("sps", "m_north", (0.52, 0.95)), ("sps", "m_awake", (0.80, 0.92))]
+          ("ps", "m_ntof", (0.08, 0.52)), ("sps", "m_north", (0.52, 0.95)), ("sps", "m_awake", (0.80, 0.92))]
+LINAC3 = [(0.47, 0.33), (0.385, 0.43)]
+LEIR_C, LEIR_R = (0.345, 0.47), 0.035
+ION_SEGMENTS = [("linac3", 0.0, 0.12), ("leir", 0.12, 0.28), ("ps", 0.28, 0.44), ("sps", 0.44, 0.62),
+                ("ti2", 0.62, 0.72), ("lhc", 0.72, 1.0)]
 SEGMENTS = [("source", 0.0, 0.02), ("linac4", 0.02, 0.12), ("psb", 0.12, 0.28), ("ps", 0.28, 0.44),
             ("sps", 0.44, 0.62), ("ti2", 0.62, 0.72), ("lhc", 0.72, 1.0)]
 TIMELINE = [(1954, "CERN"), (1959, "PS"), (1971, "ISR"), (1976, "SPS"), (1983, "W, Z"), (1989, "LEP · WWW"),
@@ -56,6 +60,21 @@ def path_point(pos, spin):
                 return (a0[0] + (a1[0] - a0[0]) * f, a0[1] + (a1[1] - a0[1]) * f), key
             return _ring_pt(LHC_C, LHC_R, ALICE_ANG - spin), key
     return LINAC[0], "source"
+
+
+def path_point_ion(pos, spin):
+    """Point and machine for lead ions: Linac3 -> LEIR -> PS -> SPS -> LHC."""
+    for key, a, b in ION_SEGMENTS:
+        if pos <= b or key == "lhc":
+            f = 0.0 if b == a else max(0.0, min(1.0, (pos - a) / (b - a)))
+            if key == "linac3":
+                (x0, y0), (x1, y1) = LINAC3
+                return (x0 + (x1 - x0) * f, y0 + (y1 - y0) * f), key
+            if key == "leir":
+                return _ring_pt(LEIR_C, LEIR_R, 0.5 + f * 4 * math.pi), key
+            if key in ("ps", "sps", "ti2", "lhc"):
+                return path_point(pos, spin)
+    return LINAC3[0], "linac3"
 
 
 class ComplexCanvas(Canvas):
@@ -121,6 +140,21 @@ class ComplexCanvas(Canvas):
         ring(PSB_C, PSB_R, "psb", "PS Booster · 157 m · 2 GeV", "quark", 1.8)
         self.text(p, M(*PSB_C).x() + PSB_R * s + 6, M(*PSB_C).y(), "PSB", 9, "quark", QFont.DemiBold, "mono",
                   Qt.AlignLeft | Qt.AlignVCenter)
+        # Linac3 and LEIR (lead ions)
+        ions = self.page.ions
+        p.setPen(QPen(th.c("scalar", 0.95 if ions else 0.35), 2.6, Qt.SolidLine, Qt.RoundCap))
+        p.drawLine(M(*LINAC3[0]), M(*LINAC3[1]))
+        self.text(p, M(*LINAC3[0]).x() + 6, M(*LINAC3[0]).y() - 8, "Linac3", 8.5, "scalar", QFont.DemiBold, "mono")
+        self.add_hit(QRectF(M(*LINAC3[1]).x() - 6, M(*LINAC3[0]).y() - 6,
+                            M(*LINAC3[0]).x() - M(*LINAC3[1]).x() + 12, M(*LINAC3[1]).y() - M(*LINAC3[0]).y() + 12),
+                     ("concept", "linac3"), "Linac3")
+        p.setPen(QPen(th.c("scalar", 0.95 if ions else 0.35), 1.8))
+        p.setBrush(Qt.NoBrush)
+        p.drawEllipse(M(*LEIR_C), LEIR_R * s, LEIR_R * s)
+        self.text(p, M(*LEIR_C).x() - LEIR_R * s - 6, M(*LEIR_C).y(), "LEIR", 8.5, "scalar", QFont.DemiBold, "mono",
+                  Qt.AlignRight | Qt.AlignVCenter)
+        self.add_hit(QRectF(M(*LEIR_C).x() - LEIR_R * s - 8, M(*LEIR_C).y() - LEIR_R * s - 8,
+                            2 * LEIR_R * s + 16, 2 * LEIR_R * s + 16), ("concept", "leir"), "LEIR")
         # Linac4
         on = focus in (None, "linac4", "source")
         p.setPen(QPen(th.c("good", 1.0 if on else 0.35), 3.0, Qt.SolidLine, Qt.RoundCap))
@@ -168,14 +202,15 @@ class ComplexCanvas(Canvas):
             self.add_hit(r.adjusted(-6, -2, 6, 2), ("concept", ckey), self.page.T(lkey))
         # the proton and its trail
         pos = self.page.pos
+        pf = path_point_ion if self.page.ions else path_point
         for k in range(14, -1, -1):
-            pp_, _ = path_point(max(0.0, pos - k * 0.004), self.page.spin - k * 0.05)
+            pp_, _ = pf(max(0.0, pos - k * 0.004), self.page.spin - k * 0.05)
             c = M(*pp_)
             a = 1.0 - k / 15
             p.setPen(Qt.NoPen)
             p.setBrush(th.c("warn", 0.6 * a))
             p.drawEllipse(c, 2 + 3 * a, 2 + 3 * a)
-        pp_, _ = path_point(pos, self.page.spin)
+        pp_, _ = pf(pos, self.page.spin)
         c = M(*pp_)
         g = QRadialGradient(c, 18)
         g.setColorAt(0, th.c("warn", 0.9))
@@ -251,6 +286,12 @@ class ComplexPage(Page):
         self.target = 0.0
         self.spin = 0.0
         self.ramp_t = 0.0
+        self.ions = False
+        self.btn_p = self.tool_button(self.T("beam_protons"))
+        self.btn_i = self.tool_button(self.T("beam_ions"))
+        self.btn_p.setChecked(True)
+        self.btn_p.clicked.connect(lambda: self.set_ions(False))
+        self.btn_i.clicked.connect(lambda: self.set_ions(True))
         self.canvas = ComplexCanvas(self)
         self.canvas.clicked.connect(lambda pl: self.ctx.show_concept(pl[1]))
         self.body.addWidget(self.canvas, 1)
@@ -286,10 +327,20 @@ class ComplexPage(Page):
         row.addLayout(g, 1)
         self.body.addLayout(row)
         self.rows = {r["key"]: r for r in accel.chain_table()}
+        self.ion_rows = {r["key"]: r for r in accel.ion_chain_table()}
         self.update_readouts("source")
+
+    def set_ions(self, on):
+        self.ions = on
+        self.btn_p.setChecked(not on)
+        self.btn_i.setChecked(on)
+        self.pos = 0.0
+        self.canvas.update()
 
     def apply_state(self, state, index):
         self.state = state
+        if bool(state.get("ions")) != self.ions:
+            self.set_ions(bool(state.get("ions")))
         self.target = float(state.get("pos", 0.0))
         if index == 0:
             self.pos = 0.0
@@ -305,10 +356,13 @@ class ComplexPage(Page):
             self.spin += dt * 1.6
         if self.state.get("ramp"):
             self.ramp_t = min(1200.0, self.ramp_t + dt * 120.0)
-        _, key = path_point(self.pos, self.spin)
+        _, key = (path_point_ion if self.ions else path_point)(self.pos, self.spin)
         if key == "ti2":
             key = "sps"
-        self.update_readouts(key)
+        if self.ions:
+            self.update_ion_readouts(key)
+        else:
+            self.update_readouts(key)
         self.canvas.update()
 
     def update_readouts(self, key):
@@ -343,6 +397,28 @@ class ComplexPage(Page):
         self.r_moon.set(P.length_text(lag) if lag < 3.9e8 else "∞")
         self.r_f.set(f"{row['frev']:,.0f}".replace(",", " ") if row["frev"] else "—", "Hz" if row["frev"] else "")
         self.r_b.set(f"{row['field']:.3f}" if row["field"] else "—")
+
+
+def _ion_readouts(page, key):
+    row = page.ion_rows[key]
+    names = {"linac3": "Linac3", "leir": "LEIR", "ps": "PS", "sps": "SPS", "lhc": "LHC"}
+    page.stage.setText(names[key] + " · Pb²⁰⁸")
+    page.stage_sub.setText(f"Pb{row['q']}+ · {page.T('since')} {row['year']} · "
+                           f"{row['total_tev']:.3g} TeV / {page.T('ion_word')}")
+    v, u = _energy(row["ek"]).split(" ")
+    page.r_ek.set(v, u + "/u")
+    bp = row["beta"] * 100
+    page.r_v.set((f"{bp:.9f}".rstrip("0")[:11] if bp > 99.9 else f"{bp:.2f}") + " %")
+    page.r_g.set(f"{row['gamma']:,.4g}".replace(",", " "))
+    v, u = _energy(row["p"]).split(" ")
+    page.r_p.set(v, u + "/c")
+    page.r_def.set(fmt_sci(row["deficit"]))
+    page.r_moon.set(P.length_text(row["moon_lag"]) if row["moon_lag"] < 3.9e8 else "∞")
+    page.r_f.set(f"{row['frev']:,.0f}".replace(",", " ") if row["frev"] else "—", "Hz" if row["frev"] else "")
+    page.r_b.set(f"{row['field']:.3f}" if row["field"] else "—")
+
+
+ComplexPage.update_ion_readouts = lambda self, key: _ion_readouts(self, key)
 
 
 def _energy(gev):

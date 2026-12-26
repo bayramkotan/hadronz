@@ -74,8 +74,86 @@ jobs:
             dist/*.zip
             dist/*.tar.gz
 
+  rustgui:
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            name: linux-x86_64
+          - os: windows-latest
+            name: windows-x86_64
+          - os: macos-latest
+            name: macos-arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.version }}
+      - name: System libraries (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libwayland-dev libgl1-mesa-dev libx11-dev
+      - name: Native window (egui)
+        run: cargo build --release --locked --features gui --bin hadronz-gui
+      - name: Package
+        shell: bash
+        run: |
+          mkdir -p out
+          N="hadronz-gui-${VERSION}-${{ matrix.name }}"
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cp target/release/hadronz-gui.exe .
+            7z a "out/$N.zip" hadronz-gui.exe README.md LICENSE
+          else
+            cp target/release/hadronz-gui .
+            tar -czf "out/$N.tar.gz" hadronz-gui README.md LICENSE
+          fi
+      - uses: actions/upload-artifact@v5
+        with:
+          name: hadronz-gui-${{ matrix.name }}
+          path: out/*
+
+  web:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.version }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Build the web edition
+        run: |
+          python tools/build_web.py site
+          mkdir -p out
+          (cd site && zip -r "../out/hadronz-web-${VERSION}.zip" index.html)
+      - uses: actions/upload-artifact@v5
+        with:
+          name: hadronz-web
+          path: out/*
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
+  pages:
+    needs: web
+    runs-on: ubuntu-latest
+    # GitHub Pages must be switched on once (Settings → Pages → Source: GitHub Actions);
+    # until then this job fails on its own without failing the release
+    continue-on-error: true
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
   release:
-    needs: build
+    needs: [build, rustgui, web]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

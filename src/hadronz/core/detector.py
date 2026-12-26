@@ -24,6 +24,13 @@ GEOMETRIES = {
             {"key": "solenoid", "r0": 2.95, "r1": 3.8},
             {"key": "muon", "r0": 4.0, "r1": 7.4, "hits": [4.2, 5.1, 6.1, 7.2]},
         ],
+        "endcaps": [
+            {"key": "pixel", "z0": 0.29, "z1": 0.52, "r0": 0.045, "r1": 0.16},
+            {"key": "strip", "z0": 1.24, "z1": 2.8, "r0": 0.22, "r1": 1.13},
+            {"key": "ecal", "z0": 3.15, "z1": 3.5, "r0": 0.31, "r1": 1.71},
+            {"key": "hcal", "z0": 3.9, "z1": 5.0, "r0": 0.4, "r1": 2.9},
+            {"key": "muon", "z0": 6.6, "z1": 10.6, "r0": 0.9, "r1": 7.0},
+        ],
     },
     "atlas": {
         "b_in": 2.0, "b_out": 0.0, "solenoid_r": 1.2, "tracker_z": 2.7,
@@ -38,6 +45,47 @@ GEOMETRIES = {
             {"key": "hcal", "r0": 2.28, "r1": 4.25},
             {"key": "muon", "r0": 4.5, "r1": 10.5, "hits": [5.0, 7.5, 10.0]},
         ],
+        "endcaps": [
+            {"key": "pixel", "z0": 0.5, "z1": 0.65, "r0": 0.09, "r1": 0.15},
+            {"key": "strip", "z0": 0.85, "z1": 2.7, "r0": 0.27, "r1": 0.56},
+            {"key": "ecal", "z0": 3.6, "z1": 4.25, "r0": 0.33, "r1": 2.1},
+            {"key": "hcal", "z0": 4.3, "z1": 6.1, "r0": 0.47, "r1": 2.03},
+            {"key": "muon", "z0": 7.0, "z1": 22.0, "r0": 1.0, "r1": 11.0},
+        ],
+    },
+    # ALICE: large-volume TPC in a 0.5 T solenoid, built for the thousands of tracks of lead–lead
+    "alice": {
+        "b_in": 0.5, "b_out": 0.0, "solenoid_r": 6.0, "tracker_z": 2.5,
+        "layers": [
+            {"key": "beampipe", "r0": 0.018, "r1": 0.019},
+            {"key": "pixel", "r0": 0.022, "r1": 0.405,
+             "hits": [0.023, 0.031, 0.039, 0.194, 0.247, 0.353, 0.405]},
+            {"key": "tpc", "r0": 0.85, "r1": 2.47, "hits": [0.85 + 0.0405 * i for i in range(41)]},
+            {"key": "trd", "r0": 2.9, "r1": 3.68, "hits": [2.95 + 0.14 * i for i in range(6)]},
+            {"key": "tof", "r0": 3.7, "r1": 3.99, "hits": [3.8]},
+            {"key": "ecal", "r0": 4.3, "r1": 4.55},
+            {"key": "solenoid", "r0": 5.9, "r1": 6.2},
+        ],
+        "endcaps": [
+            {"key": "tpc", "z0": 2.47, "z1": 2.5, "r0": 0.85, "r1": 2.47},
+        ],
+    },
+    # LHCb: a forward spectrometer (2 < eta < 5) with a 4 Tm dipole; drawn in the z–x plane
+    "lhcb": {
+        "forward": True, "b_in": 0.0, "b_out": 0.0, "solenoid_r": 0.0, "tracker_z": 20.0,
+        "field_integral_tm": 4.0, "magnet_z": (3.0, 7.5), "kick_z": 5.25,
+        "stations": [
+            {"key": "velo", "z0": -0.2, "z1": 0.8, "x": 0.05},
+            {"key": "rich", "z0": 1.0, "z1": 2.2, "x": 0.6},
+            {"key": "strip", "z0": 2.3, "z1": 2.7, "x": 0.8},
+            {"key": "magnet", "z0": 3.0, "z1": 7.5, "x": 2.0},
+            {"key": "strip", "z0": 7.7, "z1": 9.4, "x": 2.6},
+            {"key": "rich", "z0": 9.5, "z1": 11.8, "x": 3.0},
+            {"key": "ecal", "z0": 12.5, "z1": 13.3, "x": 3.9},
+            {"key": "hcal", "z0": 13.3, "z1": 14.6, "x": 4.3},
+            {"key": "muon", "z0": 15.2, "z1": 19.9, "x": 6.0},
+        ],
+        "layers": [],
     },
 }
 
@@ -52,7 +100,7 @@ def layer(geo, key):
 def tracker_hit_radii(geo):
     out = []
     for L in geo["layers"]:
-        if L["key"] in ("pixel", "strip", "trt"):
+        if L["key"] in ("pixel", "strip", "trt", "tpc", "trd"):
             out.extend(L["hits"])
     return out
 
@@ -144,13 +192,15 @@ def simulate(ev, geo_key="cms", b_scale=1.0, seed_offset=7919):
     """Run the event through the detector: tracks, calorimeter deposits, muon hits, objects."""
     geo = GEOMETRIES[geo_key]
     rng = Rng(ev.seed * 2654435761 + seed_offset)
+    if geo.get("forward"):
+        return simulate_forward(ev, geo_key, rng)
     b_in = geo["b_in"] * b_scale
     b_out = geo["b_out"] * b_scale
     ecal = layer(geo, "ecal")
     hcal = layer(geo, "hcal")
     muon = layer(geo, "muon")
     trk_r = [r for r in tracker_hit_radii(geo)]
-    r_trk_out = max(trk_r)
+    mu_r1 = muon["r1"] if muon else geo["layers"][-1]["r1"]
     z_half = geo["tracker_z"]
 
     tracks, deposits, muon_hits, objects = [], [], [], []
@@ -176,14 +226,14 @@ def simulate(ev, geo_key="cms", b_scale=1.0, seed_offset=7919):
         is_g = key == "gamma"
         rec = {"index": idx, "key": key, "q": q, "pt": ptv, "eta": et, "phi": ph,
                "tag": p["tag"], "prompt": p["prompt"]}
-        stop = ecal["r0"] if (is_e or not is_mu) else muon["r1"]
+        stop = ecal["r0"] if (is_e or not is_mu) else mu_r1
         if q != 0 and abs(et) < 2.5:
-            r_end = min(stop, geo["solenoid_r"]) if not is_mu else geo["solenoid_r"]
+            r_end = min(stop, geo["solenoid_r"]) if not is_mu else min(geo["solenoid_r"], mu_r1)
             pts, R = helix(v, q, p["vtx"], b_in, r_end, z_half if not is_mu else 6.5)
             hits = _crossings(pts, trk_r)
             rec.update({"points": pts, "hits": hits, "radius": R,
                         "pt_meas": _smear_pt(rng, ptv), "reach": math.hypot(*pts[-1][:2])})
-            if is_mu and pts and rec["reach"] >= geo["solenoid_r"] - 0.01:
+            if is_mu and muon and pts and rec["reach"] >= geo["solenoid_r"] - 0.01:
                 # continue outside the solenoid; the CMS yoke field bends the other way
                 last = pts[-1]
                 prev = pts[-2] if len(pts) > 1 else (0.0, 0.0, 0.0)
@@ -202,8 +252,9 @@ def simulate(ev, geo_key="cms", b_scale=1.0, seed_offset=7919):
         if is_mu:
             deposits.append({"index": idx, "kind": "ecal", "e": 0.3, "phi": _phi_at(rec, ecal["r0"], ph),
                              "eta": et})
-            deposits.append({"index": idx, "kind": "hcal", "e": 2.0, "phi": _phi_at(rec, hcal["r0"], ph),
-                             "eta": et})
+            if hcal:
+                deposits.append({"index": idx, "kind": "hcal", "e": 2.0, "phi": _phi_at(rec, hcal["r0"], ph),
+                                 "eta": et})
         elif is_e or is_g:
             deposits.append({"index": idx, "kind": "ecal", "e": _smear_energy(rng, v[0], "ecal"),
                              "phi": _phi_at(rec, ecal["r0"], ph), "eta": et})
@@ -215,9 +266,10 @@ def simulate(ev, geo_key="cms", b_scale=1.0, seed_offset=7919):
                 f = 0.25 + 0.2 * rng.next()
                 deposits.append({"index": idx, "kind": "ecal", "e": v[0] * f,
                                  "phi": _phi_at(rec, ecal["r0"], ph), "eta": et})
-                deposits.append({"index": idx, "kind": "hcal",
-                                 "e": _smear_energy(rng, v[0] * (1.0 - f), "hcal"),
-                                 "phi": _phi_at(rec, hcal["r0"], ph), "eta": et})
+                if hcal:
+                    deposits.append({"index": idx, "kind": "hcal",
+                                     "e": _smear_energy(rng, v[0] * (1.0 - f), "hcal"),
+                                     "phi": _phi_at(rec, hcal["r0"], ph), "eta": et})
         objects.append(rec)
 
     met_x, met_y = -vis_px, -vis_py
@@ -225,6 +277,74 @@ def simulate(ev, geo_key="cms", b_scale=1.0, seed_offset=7919):
     met_y += rng.gauss(0.0, 3.0)
     reco = reconstruct(ev, objects, met_x, met_y)
     return {"geo": geo_key, "b_in": b_in, "b_out": b_out, "tracks": tracks, "deposits": deposits,
+            "muon_hits": muon_hits, "met": (met_x, met_y), "reco": reco}
+
+
+def _station(geo, key, last=False):
+    st = [s for s in geo["stations"] if s["key"] == key]
+    return st[-1] if last else st[0]
+
+
+def simulate_forward(ev, geo_key, rng):
+    """LHCb-like forward spectrometer: straight tracks that get a sideways kick in the dipole
+    (Δp_x = 0.3·∫B dl), photons and electrons stop in the ECAL, hadrons in the HCAL, muons reach
+    the muon stations. Points are (x, y, z) with z along the beam."""
+    geo = GEOMETRIES[geo_key]
+    kick = 0.299792458 * geo["field_integral_tm"]
+    zk = geo["kick_z"]
+    z_ecal = _station(geo, "ecal")["z0"]
+    z_hcal = _station(geo, "hcal")["z0"]
+    z_mu = _station(geo, "muon")["z1"]
+    z_t = _station(geo, "strip", last=True)
+    tracks, deposits, muon_hits, objects = [], [], [], []
+    met_x = met_y = 0.0
+    for idx, p in enumerate(ev.particles):
+        if not p["final"]:
+            continue
+        key, v, q = p["key"], p["p4"], p["q"]
+        et = kin.eta(v)
+        ph = kin.phi(v)
+        ptv = kin.pt(v)
+        if key.startswith("nu") or key.startswith("anti_nu"):
+            met_x -= v[1]
+            met_y -= v[2]
+            continue
+        if not (2.0 < et < 5.0) or v[3] <= 0:
+            continue
+        is_mu = key.startswith("mu")
+        is_e = key in ("e-", "e+")
+        z_end = z_mu if is_mu else (z_ecal if (is_e or key == "gamma") else z_hcal)
+        x0, y0, z0 = p["vtx"]
+        tx, ty = v[1] / v[3], v[2] / v[3]
+        pts = []
+        n = 120
+        for i in range(n + 1):
+            z = z_end * i / n
+            if q != 0 and z > zk:
+                txk = (v[1] + q * kick) / v[3]
+                x = x0 + tx * zk + txk * (z - zk)
+            else:
+                x = x0 + tx * z
+            pts.append((x, y0 + ty * z, z0 + z))
+        rec = {"index": idx, "key": key, "q": q, "pt": ptv, "eta": et, "phi": ph, "tag": p["tag"],
+               "prompt": p["prompt"], "points": pts, "hits": [], "radius": 1e12, "pt_meas": ptv,
+               "reach": z_end}
+        if q != 0:
+            rec["hits"] = [pt for pt in pts if 0.0 < pt[2] < 0.8 or z_t["z0"] <= pt[2] <= z_t["z1"]][::6]
+            if is_mu:
+                mh = [pt for pt in pts if pt[2] >= 15.2][::8]
+                rec["muon_hits"] = mh
+                muon_hits.extend(mh)
+            tracks.append(rec)
+        if is_e or key == "gamma":
+            deposits.append({"index": idx, "kind": "ecal", "e": _smear_energy(rng, v[0], "ecal"), "phi": ph,
+                             "eta": et, "x": pts[-1][0], "y": pts[-1][1]})
+        elif not is_mu:
+            deposits.append({"index": idx, "kind": "hcal", "e": _smear_energy(rng, v[0], "hcal"), "phi": ph,
+                             "eta": et, "x": pts[-1][0], "y": pts[-1][1]})
+        objects.append(rec)
+    reco = reconstruct(ev, objects, met_x, met_y, eta_range=(2.0, 5.0))
+    return {"geo": geo_key, "forward": True, "b_in": 0.0, "b_out": 0.0, "tracks": tracks, "deposits": deposits,
             "muon_hits": muon_hits, "met": (met_x, met_y), "reco": reco}
 
 
@@ -252,15 +372,16 @@ def _isolated(ev, i, cone=0.3, frac=0.15):
     return s < frac * kin.pt(v)
 
 
-def reconstruct(ev, objects, met_x, met_y):
+def reconstruct(ev, objects, met_x, met_y, eta_range=(-2.5, 2.5)):
     """Particle identification plus cone jets (R = 0.4) and the invariant masses that matter."""
     leptons, photons, used = [], [], set()
+    mu_pt = 1.0 if eta_range[0] >= 2.0 else 3.0     # the forward muon trigger goes much lower
     for o in objects:
         k = o["key"]
         i = o["index"]
-        if abs(o["eta"]) > 2.5:
+        if not (eta_range[0] <= o["eta"] <= eta_range[1]):
             continue
-        if k.startswith("mu") and o["pt"] > 3.0 and _isolated(ev, i, 0.3, 0.3):
+        if k.startswith("mu") and o["pt"] > mu_pt and _isolated(ev, i, 0.3, 0.5):
             leptons.append({"type": "mu", "q": o["q"], "index": i,
                             "p4": _scaled(ev.particles[i]["p4"], o.get("pt_meas", o["pt"]) / o["pt"])})
             used.add(i)
@@ -327,14 +448,15 @@ def _scaled(v, f):
     return (v[0] * f, v[1] * f, v[2] * f, v[3] * f)
 
 
-def towers(deposits, n_phi=72, eta_max=2.6, d_eta=0.087):
+def towers(deposits, n_phi=72, eta_max=2.6, d_eta=0.087, eta_min=None):
     """Sum deposits into calorimeter towers (eta x phi grid) for the lego plot."""
-    n_eta = int(round(2 * eta_max / d_eta))
+    lo = -eta_max if eta_min is None else eta_min
+    n_eta = int(round((eta_max - lo) / d_eta))
     grid = {}
     for d in deposits:
-        if abs(d["eta"]) >= eta_max:
+        if not (lo <= d["eta"] < eta_max):
             continue
-        ie = int((d["eta"] + eta_max) / d_eta)
+        ie = int((d["eta"] - lo) / d_eta)
         ip = int(((d["phi"] + math.pi) / (2 * math.pi)) * n_phi) % n_phi
         k = (ie, ip)
         a = grid.setdefault(k, [0.0, 0.0])

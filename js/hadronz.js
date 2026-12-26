@@ -313,12 +313,10 @@ function summary(ev) {
 }
 
 // ---------------------------------------------------------------- Higgs pseudo-data
+const HSPEC = require('../src/hadronz/data/higgs_channels.json');
 const HIGGS = {
-  M_H: 125.20, SEED: { gg: 2364, '4l': 2365 }, LMAX: 30, NSTEP: 300,
-  CH: {
-    gg: { lo: 100, hi: 160, width: 1, sig: 40, res: 1.7, bg_a: 284, bg_tau: 32 },
-    '4l': { lo: 70, hi: 180, width: 2, sig: 0.7, res: 1.6, z_peak: 1.2, zz_plateau: 0.25, flat: 0.03 },
-  },
+  M_H: 125.20, LMAX: 30, NSTEP: 300, CH: HSPEC.channels, ORDER: HSPEC.order,
+  SEED: Object.fromEntries(Object.entries(HSPEC.channels).map(([k, v]) => [k, v.seed])),
 };
 const gpdf = (x, mu, s) => Math.exp(-0.5 * ((x - mu) / s) ** 2) / (s * Math.sqrt(2 * Math.PI));
 const higgs = {
@@ -327,15 +325,20 @@ const higgs = {
     const n = Math.round((c.hi - c.lo) / c.width);
     return Array.from({ length: n }, (_, i) => c.lo + (i + 0.5) * c.width);
   },
+  peak: (ch) => (HIGGS.CH[ch].mu !== undefined ? HIGGS.CH[ch].mu : HIGGS.M_H),
   expectedBg(ch, m) {
     const c = HIGGS.CH[ch];
     const w = c.width;
-    if (ch === 'gg') return c.bg_a * Math.exp(-(m - c.lo) / c.bg_tau) * w;
-    const z = c.z_peak * gpdf(m, 91.19, 1.6) * w;
-    const zz = c.zz_plateau / (1 + Math.exp(-(m - 182) / 4)) * w;
-    return z + zz + c.flat * w;
+    let total = 0;
+    for (const comp of c.bg) {
+      if (comp[0] === 'exp') total += comp[1] * Math.exp(-(m - c.lo) / comp[2]) * w;
+      else if (comp[0] === 'gauss') total += comp[1] * gpdf(m, comp[2], comp[3]) * w;
+      else if (comp[0] === 'sigmoid') total += comp[1] / (1 + Math.exp(-(m - comp[2]) / comp[3])) * w;
+      else total += comp[1] * w;
+    }
+    return total;
   },
-  expectedSig(ch, m, mh = HIGGS.M_H) { const c = HIGGS.CH[ch]; return c.sig * gpdf(m, mh, c.res) * c.width; },
+  expectedSig(ch, m) { const c = HIGGS.CH[ch]; return c.sig * gpdf(m, higgs.peak(ch), c.res) * c.width; },
   accumulate(ch, steps, seed = 2012, withSignal = true) {
     const rng = new Rng(seed);
     const xs = higgs.centers(ch);
@@ -363,8 +366,9 @@ const higgs = {
     if (i < 0) return new Array(higgs.centers(ch).length).fill(0);
     return hist[Math.min(i, HIGGS.NSTEP - 1)][1];
   },
-  fitBackground(ch, counts, maskCenter = HIGGS.M_H, maskHalf = 6) {
+  fitBackground(ch, counts, maskCenter = HIGGS.M_H) {
     const c = HIGGS.CH[ch];
+    const maskHalf = c.mask !== undefined ? c.mask : 6;
     const xs = higgs.centers(ch);
     let sw = 0, swx = 0, swy = 0, swxx = 0, swxy = 0;
     xs.forEach((m, i) => {
@@ -381,7 +385,7 @@ const higgs = {
   },
   backgroundCurve(ch, counts, lumi) {
     const xs = higgs.centers(ch);
-    if (ch === 'gg') {
+    if (HIGGS.CH[ch].fit === 'sideband') {
       const [A, k] = higgs.fitBackground(ch, counts);
       const lo = HIGGS.CH[ch].lo;
       return xs.map((m) => A * Math.exp(-k * (m - lo)));
@@ -392,10 +396,11 @@ const higgs = {
     if (s <= 0 || b <= 0) return 0;
     return Math.sqrt(Math.max(0, 2 * ((s + b) * Math.log(1 + s / b) - s)));
   },
-  significance(ch, counts, lumi, mh = HIGGS.M_H) {
+  significance(ch, counts, lumi) {
     const c = HIGGS.CH[ch];
+    const mh = higgs.peak(ch);
     const bg = higgs.backgroundCurve(ch, counts, lumi);
-    const half = ch === 'gg' ? 1.5 * c.res : 2 * c.res;
+    const half = c.window * c.res;
     let n = 0, b = 0;
     higgs.centers(ch).forEach((m, i) => {
       if (Math.abs(m - mh) <= half + 0.5 * c.width) { n += counts[i]; b += bg[i]; }
@@ -403,7 +408,7 @@ const higgs = {
     const s = n - b;
     return s > 0 ? higgs.asimovZ(s, b) : 0;
   },
-  combined: (a, b) => Math.sqrt(a * a + b * b),
+  combined: (...zs) => Math.sqrt(zs.reduce((a, z) => a + z * z, 0)),
 };
 
 const VERSION = require('../package.json').version;

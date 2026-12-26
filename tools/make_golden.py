@@ -24,7 +24,7 @@ def main():
                      "particles": [[p["key"], p["q"], *p["p4"], *p["vtx"], int(p["final"])] for p in ev.particles]}
     chain = accel.chain_table()
     hg = {}
-    for ch in ("gg", "4l"):
+    for ch in higgs.ORDER:
         hist = higgs.history(ch)
         c = higgs.counts_at(hist, ch, 10.1)
         hg[ch] = {"counts_10_1": c, "z_10_1": higgs.significance(ch, c, 10.1),

@@ -8,6 +8,7 @@ from .. import __version__
 
 PYPI_URL = "https://pypi.org/pypi/hadronz/json"
 REPO_URL = "https://github.com/bayramkotan/hadronz"
+WEB_URL = "https://bayramkotan.github.io/hadronz/"
 
 
 def parse(v):

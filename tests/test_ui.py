@@ -54,3 +54,72 @@ def test_dialogs(app, tmp_path):
     w.show_page("detector")
     assert w.current.export_event()["particles"]
     w.close()
+
+
+def test_every_detector_geometry(app, tmp_path):
+    from hadronz.ui.pages.detector_views import JetDialog
+    s = Settings(tmp_path / "s.json")
+    s["check_updates"] = False
+    w = MainWindow(s)
+    w.resize(1500, 920)
+    w.show()
+    w.show_page("detector")
+    page = w.current
+    for i, geo in enumerate(["cms", "atlas", "alice", "lhcb"]):
+        page.cb_geo.setCurrentIndex(i)
+        for stage in range(9):
+            page.stage = stage
+            page.progress = 1.0
+            page.update_all()
+            app.processEvents()
+            assert not w.grab().isNull()
+        page.btn_3d.click()
+        app.processEvents()
+        assert not page.grab().isNull()
+        page.btn_3d.click()
+    page.cb_geo.setCurrentIndex(0)
+    for proc in range(page.cb_proc.count()):
+        page.cb_proc.setCurrentIndex(proc)
+        jets = page.sim["reco"]["jets"]
+        if jets:
+            JetDialog(page, jets[0]).grab()
+            break
+    w.close()
+
+
+@pytest.mark.parametrize("lang", ["az", "de", "fr", "es", "ru", "ar", "fa", "zh"])
+def test_interface_languages(app, tmp_path, lang):
+    s = Settings(tmp_path / "s.json")
+    s.update({"lang": lang, "check_updates": False})
+    w = MainWindow(s)
+    w.resize(1400, 880)
+    w.show()
+    for key in ("sm", "detector", "higgs", "qcd", "future", "glossary", "quiz"):
+        w.show_page(key)
+        w.goto_step(1)
+        app.processEvents()
+        assert not w.grab().isNull()
+    w.close()
+
+
+def test_session_and_pdf_report(app, tmp_path):
+    from hadronz.ui import report, session
+    s = Settings(tmp_path / "s.json")
+    s["check_updates"] = False
+    w = MainWindow(s)
+    w.show()
+    w.show_page("cp")
+    w.goto_step(3)
+    w.show_page("neutrino")
+    w.goto_step(2)
+    path = tmp_path / "lesson.hadronz"
+    session.save(w, str(path))
+    w.show_page("sm")
+    w.goto_step(0)
+    session.load(w, str(path))
+    assert w.current.key == "neutrino" and w.current.step == 2
+    assert w.pages["cp"].step == 3
+    pdf = tmp_path / "r.pdf"
+    report.write(w, str(pdf))
+    assert pdf.read_bytes()[:4] == b"%PDF"
+    w.close()

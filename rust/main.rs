@@ -58,17 +58,19 @@ fn main() {
         }
         "higgs" => {
             let l: f64 = args.get(1).and_then(|s| s.parse().ok()).unwrap_or(10.1);
-            let mut z = [0.0; 2];
-            for (i, ch) in ["gg", "4l"].iter().enumerate() {
-                let hist = higgs::history(ch);
-                z[i] = higgs::significance(ch, &higgs::counts_at(&hist, ch, l), l);
+            let mut line = format!("L = {l} fb^-1  ");
+            let mut sum2 = 0.0;
+            let mut z2 = 0.0;
+            for ch in higgs::order() {
+                let hist = higgs::history(&ch);
+                let z = higgs::significance(&ch, &higgs::counts_at(&hist, &ch, l), l);
+                line += &format!(" {ch} {z:.2}");
+                sum2 += z * z;
+                if ch == "gg" || ch == "4l" {
+                    z2 += z * z;
+                }
             }
-            println!(
-                "L = {l} fb^-1   gamma-gamma {:.2} sigma   4 leptons {:.2} sigma   combined {:.2} sigma",
-                z[0],
-                z[1],
-                (z[0] * z[0] + z[1] * z[1]).sqrt()
-            );
+            println!("{line}  (sigma)  gamma-gamma + 4l {:.2}  all {:.2}", z2.sqrt(), sum2.sqrt());
         }
         _ => usage(),
     }

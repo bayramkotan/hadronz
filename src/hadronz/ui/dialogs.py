@@ -175,6 +175,10 @@ class SettingsDialog(QDialog):
             self.lang.addItem(v, k)
         self.lang.setCurrentIndex(list(LANGS).index(s["lang"]) if s["lang"] in LANGS else 0)
         f.addRow(tr(lang, "s_language"), self.lang)
+        note = QLabel(tr(lang, "lang_note"))
+        note.setObjectName("Muted")
+        note.setWordWrap(True)
+        f.addRow("", note)
         self.start = QComboBox()
         for k in PAGES:
             self.start.addItem(tr(lang, "page_" + k), k)

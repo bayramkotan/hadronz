@@ -111,3 +111,47 @@ def test_texts_complete_and_links_valid():
     for q in quiz.Q:
         assert q["concept"] in concepts.C
         assert len(q["tr"][1]) == len(q["en"][1]) == 4
+
+
+def test_all_higgs_channels_and_mass_fit():
+    zs = []
+    for ch in higgs.ORDER:
+        h = higgs.history(ch)
+        c = higgs.counts_at(h, ch, 30.0)
+        z = higgs.significance(ch, c, 30.0)
+        assert z > 2.0, ch
+        zs.append(z)
+    assert higgs.combined_all(zs) > 10.0
+    h = higgs.history("gg")
+    m, minus, plus, mu, curve = higgs.fit_mass("gg", higgs.counts_at(h, "gg", 30.0), 30.0)
+    assert abs(m - 125.2) < 1.0 and 0 < minus < 1.5 and 0 < plus < 1.5
+
+
+def test_frontier_physics():
+    from hadronz.core import frontier as F
+    # three-flavour probabilities add up to one, T2K appearance is a few per cent
+    for a in ("e", "mu"):
+        tot = sum(F.oscillation(a, b, 810.0, 2.0) for b in ("e", "mu", "tau"))
+        assert abs(tot - 1.0) < 1e-9
+    assert 0.03 < F.oscillation("mu", "e", 295.0, 0.6) < 0.08
+    assert abs(F.oscillation_avg("mu", "e", 294.99, 295.01, 0.6) - F.oscillation("mu", "e", 295.0, 0.6)) < 1e-4
+    # alpha_s falls with scale; heavier final states gain more from a bigger collider
+    assert F.alpha_s(10.0) > F.alpha_s(91.19) > F.alpha_s(1000.0)
+    r_h = F.gg_luminosity((125.0 / 100000.0) ** 2) / F.gg_luminosity((125.0 / 13600.0) ** 2)
+    assert r_h > 5
+    # synchrotron loss grows as E^4
+    assert abs(F.fcc_ee_loss_gev(182.5) / F.fcc_ee_loss_gev(91.25) - 16.0) < 1e-6
+
+
+def test_ion_chain():
+    rows = {r["key"]: r for r in accel.ion_chain_table()}
+    assert list(rows) == ["linac3", "leir", "ps", "sps", "lhc"]
+    assert abs(rows["lhc"]["field"] - 8.09) < 0.05
+    assert 550 < rows["lhc"]["total_tev"] < 565
+
+
+def test_alice_and_lhcb_simulation():
+    ev = events.generate("jpsi", 5, 0)
+    for geo in ("alice", "lhcb", "cms", "atlas"):
+        sim = detector.simulate(ev, geo)
+        assert "reco" in sim and "deposits" in sim

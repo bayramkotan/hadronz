@@ -1,0 +1,16 @@
+{
+ "_doc": "Higgs pseudo-data model shared by the Python app and the Node and Rust ports. Per channel: histogram range and bin width (GeV), signal events per fb^-1 after selection, signal peak position (mu, default 125.20) and resolution, background components in events per GeV per fb^-1 (exp: A, tau from lo; gauss: N, mean, sigma; sigmoid: plateau, m0, width; flat: c), how the background is estimated (sideband fit or model), counting window in units of the resolution, seed.",
+ "order": ["gg", "4l", "ww", "tautau", "bb"],
+ "channels": {
+  "gg": {"lo": 100.0, "hi": 160.0, "width": 1.0, "sig": 40.0, "res": 1.7, "seed": 2364, "fit": "sideband", "mask": 6.0, "window": 1.5,
+         "bg": [["exp", 284.0, 32.0]]},
+  "4l": {"lo": 70.0, "hi": 180.0, "width": 2.0, "sig": 0.7, "res": 1.6, "seed": 2365, "fit": "model", "window": 2.0,
+         "bg": [["gauss", 1.2, 91.19, 1.6], ["sigmoid", 0.25, 182.0, 4.0], ["flat", 0.03]]},
+  "ww": {"lo": 50.0, "hi": 200.0, "width": 5.0, "sig": 6.0, "res": 18.0, "mu": 112.0, "seed": 2366, "fit": "model", "window": 1.2,
+         "bg": [["gauss", 22.0, 95.0, 28.0], ["exp", 0.9, 45.0]]},
+  "tautau": {"lo": 50.0, "hi": 200.0, "width": 5.0, "sig": 2.5, "res": 15.0, "seed": 2367, "fit": "model", "window": 1.2,
+             "bg": [["gauss", 60.0, 91.19, 13.0], ["exp", 0.8, 40.0]]},
+  "bb": {"lo": 50.0, "hi": 200.0, "width": 5.0, "sig": 3.0, "res": 13.0, "seed": 2368, "fit": "model", "window": 1.2,
+         "bg": [["gauss", 6.0, 91.19, 12.0], ["exp", 4.0, 55.0]]}
+ }
+}

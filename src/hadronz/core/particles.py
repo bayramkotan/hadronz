@@ -8,10 +8,21 @@ HBAR_GEV_S = 6.582119569e-25   # GeV s
 C_M_S = 299_792_458.0
 
 
+class Names(dict):
+    """Per-language names; languages without their own entry show English."""
+
+    def __missing__(self, lang):
+        return dict.get(self, "en", "")
+
+
 @lru_cache(maxsize=1)
 def table():
     raw = resources.files("hadronz").joinpath("data/particles.json").read_text(encoding="utf-8")
-    return json.loads(raw)
+    data = json.loads(raw)
+    for p in data.get("particles", []):
+        if isinstance(p.get("name"), dict):
+            p["name"] = Names(p["name"])
+    return data
 
 
 @lru_cache(maxsize=1)

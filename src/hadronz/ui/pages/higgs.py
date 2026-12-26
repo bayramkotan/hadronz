@@ -43,7 +43,7 @@ class SpectrumCanvas(Canvas):
         p.setPen(QPen(th.c("line"), 1))
         p.drawRect(QRectF(left, top, right - left, main_b - top))
         p.drawRect(QRectF(left, res_t, right - left, res_b - res_t))
-        step = 10 if ch == "gg" else 20
+        step = 10 if (c["hi"] - c["lo"]) <= 60 else 20
         m = c["lo"]
         while m <= c["hi"] + 1e-9:
             x = X(m)
@@ -51,7 +51,7 @@ class SpectrumCanvas(Canvas):
             p.drawLine(QPointF(x, res_b), QPointF(x, res_b + 4))
             self.text(p, x, res_b + 6, f"{m:.0f}", 8.5, "muted", QFont.Normal, "mono", Qt.AlignHCenter)
             m += step
-        self.text(p, right, res_b + 18, self.page.T("higgs_mass_axis"), 8.5, "muted", QFont.Normal, "mono",
+        self.text(p, right, res_b + 18, self.page.T("axis_" + ch), 8.5, "muted", QFont.Normal, "mono",
                   Qt.AlignRight)
         nt = 5
         for i in range(nt + 1):
@@ -111,7 +111,7 @@ class SpectrumCanvas(Canvas):
         # legend
         lx, ly = right - 210, top + 10
         for i, (col, lab, style) in enumerate((("text", self.page.T("data"), None),
-                                               ("accent2", self.page.T("bg_fit" if ch == "gg" else "bg_pred"),
+                                               ("accent2", self.page.T("bg_fit" if c["fit"] == "sideband" else "bg_pred"),
                                                 Qt.DashLine),
                                                ("scalar", self.page.T("signal_model"), Qt.SolidLine))):
             y = ly + 18 * i
@@ -220,12 +220,16 @@ class HiggsPage(Page):
         self.lumi = 0.0
         self.target = 0.0
         self.anim = 1.0
-        self.data = {ch: H.history(ch) for ch in ("gg", "4l")}
+        self.data = {ch: H.history(ch) for ch in H.ORDER}
+        self._mass_cache = None
         self.btn = {}
-        for ch in ("gg", "4l"):
-            b = self.tool_button(self.T("ch_" + ch))
-            b.clicked.connect(lambda _=False, c=ch: self.set_channel(c))
-            self.btn[ch] = b
+        from PySide6.QtWidgets import QComboBox
+        self.cb_ch = QComboBox()
+        for ch in H.ORDER:
+            self.cb_ch.addItem(self.T("ch_" + ch), ch)
+        self.cb_ch.currentIndexChanged.connect(lambda _i: self.set_channel(self.cb_ch.currentData()))
+        self.toolbar.addWidget(QLabel(self.T("channel")))
+        self.toolbar.addWidget(self.cb_ch)
         self.btn_br = self.tool_button(self.T("br_title").split("(")[0].strip())
         self.btn_br.toggled.connect(self._br)
         row = QHBoxLayout()
@@ -241,8 +245,15 @@ class HiggsPage(Page):
         self.r_gg = Readout(self.T("local_sig") + " γγ", "0.0", "σ")
         self.r_4l = Readout(self.T("local_sig") + " 4ℓ", "0.0", "σ")
         self.r_c = Readout(self.T("combined_sig"), "0.0", "σ")
-        for r in (self.r_gg, self.r_4l, self.r_c):
-            side.addWidget(r)
+        self.r_all = Readout(self.T("all_channels"), "0.0", "σ")
+        self.r_m = Readout(self.T("mass_fit"), "—", "GeV")
+        from PySide6.QtWidgets import QGridLayout
+        g = QGridLayout()
+        g.setSpacing(8)
+        for i, r in enumerate((self.r_gg, self.r_4l, self.r_c, self.r_all)):
+            g.addWidget(r, i // 2, i % 2)
+        g.addWidget(self.r_m, 2, 0, 1, 2)
+        side.addLayout(g)
         self.badge = QLabel("")
         self.badge.setAlignment(Qt.AlignCenter)
         side.addWidget(self.badge)
@@ -275,8 +286,11 @@ class HiggsPage(Page):
 
     def set_channel(self, ch):
         self.channel = ch
-        for k, b in self.btn.items():
-            b.setChecked(k == ch)
+        i = self.cb_ch.findData(ch)
+        if i >= 0 and self.cb_ch.currentIndex() != i:
+            self.cb_ch.blockSignals(True)
+            self.cb_ch.setCurrentIndex(i)
+            self.cb_ch.blockSignals(False)
         self.update_all()
 
     def _br(self, on):
@@ -329,9 +343,26 @@ class HiggsPage(Page):
         zg = H.significance("gg", self.counts("gg"), L) if L > 0 else 0.0
         z4 = H.significance("4l", self.counts("4l"), L) if L > 0 else 0.0
         zc = H.combined(zg, z4)
-        self.r_gg.set(f"{zg:.1f}")
-        self.r_4l.set(f"{z4:.1f}")
-        self.r_c.set(f"{zc:.1f}")
+        zall = H.combined_all([H.significance(ch, self.counts(ch), L) for ch in H.ORDER]) if L > 0 else 0.0
+        self.r_gg.set(f"{zg:.1f}" if zg < 9.95 else f"{zg:.0f}")
+        self.r_4l.set(f"{z4:.1f}" if z4 < 9.95 else f"{z4:.0f}")
+        self.r_c.set(f"{zc:.1f}" if zc < 9.95 else f"{zc:.0f}")
+        self.r_all.set(f"{zall:.1f}" if zall < 9.95 else f"{zall:.0f}")
+        key = int(round(L / LMAX * NSTEP))
+        if key != self._mass_cache:
+            self._mass_cache = key
+            if L >= 3.0:
+                fg = H.fit_mass("gg", self.counts("gg"), L, step=0.1)
+                f4 = H.fit_mass("4l", self.counts("4l"), L, step=0.1)
+                curve = [(a[0], a[1] + b[1]) for a, b in zip(fg[4], f4[4])]
+                best = min(curve, key=lambda r: r[1])
+                i0 = curve.index(best)
+                lo = next((curve[i][0] for i in range(i0, -1, -1) if curve[i][1] > best[1] + 1), curve[0][0])
+                hi = next((curve[i][0] for i in range(i0, len(curve)) if curve[i][1] > best[1] + 1), curve[-1][0])
+                err = (hi - lo) / 2
+                self.r_m.set(f"{best[0]:.2f} ± {err:.2f}", "GeV  (γγ + 4ℓ)")
+            else:
+                self.r_m.set("—", "GeV")
         th = self.th
         if zc >= 5:
             self.badge.setText(f"{self.T('discovery')} · p₀ = {H.p0(zc):.1e}")

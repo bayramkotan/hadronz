@@ -166,3 +166,35 @@ def ramp_energy(t_s, e0=450.0, e1=6800.0, duration=1200.0):
     x = t_s / duration
     s = x * x * (3.0 - 2.0 * x)
     return e0 + (e1 - e0) * s
+
+
+# ---------------------------------------------------------------- lead ions
+M_U = 0.9314941          # atomic mass unit, GeV
+PB_A, PB_Z = 208, 82
+# kinetic energy per nucleon at extraction (GeV/u), charge state, bending radius (m)
+ION_CHAIN = [
+    {"key": "linac3", "year": 1994, "size": 30.0, "ek_u": 0.0042, "q": 29, "rho": 0.0, "shape": "line"},
+    {"key": "leir", "year": 2005, "size": 78.54, "ek_u": 0.0722, "q": 54, "rho": 4.26, "shape": "ring"},
+    {"key": "ps", "year": 1959, "size": 628.32, "ek_u": 5.9, "q": 54, "rho": 70.079, "shape": "ring"},
+    {"key": "sps", "year": 1976, "size": 6911.5, "ek_u": 176.4, "q": 82, "rho": 741.26, "shape": "ring"},
+    {"key": "lhc", "year": 2010, "size": 26658.883, "ek_u": 6800.0 * PB_Z / PB_A - M_U, "q": 82,
+     "rho": 2803.95, "shape": "ring"},
+]
+
+
+def ion_chain_table():
+    """Lead ions per stage: energy per nucleon, gamma, beta, field for the charge state in that machine."""
+    rows = []
+    for st in ION_CHAIN:
+        ek = st["ek_u"]
+        g = gamma(ek, M_U)
+        b = beta(ek, M_U)
+        p_u = momentum(ek, M_U)
+        row = {"key": st["key"], "year": st["year"], "size": st["size"], "shape": st["shape"], "ek": ek,
+               "gamma": g, "beta": b, "p": p_u, "q": st["q"], "deficit": speed_deficit(ek, M_U),
+               "moon_lag": moon_race_lag(ek, M_U),
+               "frev": revolution_frequency(st["size"], ek, M_U) if st["shape"] == "ring" else 0.0,
+               "field": dipole_field(PB_A * p_u / st["q"], st["rho"]) if st["rho"] > 0 else 0.0,
+               "total_tev": (ek + M_U) * PB_A / 1000.0}
+        rows.append(row)
+    return rows

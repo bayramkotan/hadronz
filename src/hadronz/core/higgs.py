@@ -9,19 +9,18 @@ Two channels, as in July 2012:
 The yields are a simplified model calibrated so that, like each experiment in 2012, the
 diphoton channel reaches about 4 sigma and the combination about 5 sigma near 10 fb^-1.
 """
+import json
 import math
+from importlib import resources
 
 from .rng import Rng
 
 M_H = 125.20
-SEED = {"gg": 2364, "4l": 2365}   # seeds whose pseudo-data look like 2012
 
-CHANNELS = {
-    "gg": {"lo": 100.0, "hi": 160.0, "width": 1.0, "sig": 40.0, "res": 1.7,
-           "bg_a": 284.0, "bg_tau": 32.0},
-    "4l": {"lo": 70.0, "hi": 180.0, "width": 2.0, "sig": 0.7, "res": 1.6,
-           "z_peak": 1.2, "zz_plateau": 0.25, "flat": 0.03},
-}
+_SPEC = json.loads(resources.files("hadronz").joinpath("data/higgs_channels.json").read_text(encoding="utf-8"))
+CHANNELS = _SPEC["channels"]
+ORDER = _SPEC["order"]
+SEED = {k: v["seed"] for k, v in CHANNELS.items()}   # seeds whose pseudo-data look like 2012
 
 # integrated luminosity milestones (fb^-1, cumulative, per experiment) — LHC history
 MILESTONES = [
@@ -46,16 +45,28 @@ def expected_bg(ch, m):
     """Background events per fb^-1 in a bin centred at m."""
     c = CHANNELS[ch]
     w = c["width"]
-    if ch == "gg":
-        return c["bg_a"] * math.exp(-(m - c["lo"]) / c["bg_tau"]) * w
-    z = c["z_peak"] * _gauss_pdf(m, 91.19, 1.6) * w
-    zz = c["zz_plateau"] / (1.0 + math.exp(-(m - 182.0) / 4.0)) * w
-    return z + zz + c["flat"] * w
+    total = 0.0
+    for comp in c["bg"]:
+        kind = comp[0]
+        if kind == "exp":
+            total += comp[1] * math.exp(-(m - c["lo"]) / comp[2]) * w
+        elif kind == "gauss":
+            total += comp[1] * _gauss_pdf(m, comp[2], comp[3]) * w
+        elif kind == "sigmoid":
+            total += comp[1] / (1.0 + math.exp(-(m - comp[2]) / comp[3])) * w
+        else:
+            total += comp[1] * w
+    return total
 
 
-def expected_sig(ch, m, mh=M_H):
+def peak(ch):
+    return CHANNELS[ch].get("mu", M_H)
+
+
+def expected_sig(ch, m, mh=None):
     c = CHANNELS[ch]
-    return c["sig"] * _gauss_pdf(m, mh, c["res"]) * c["width"]
+    mu = peak(ch) if mh is None else mh + (peak(ch) - M_H)
+    return c["sig"] * _gauss_pdf(m, mu, c["res"]) * c["width"]
 
 
 def accumulate(ch, lumi_steps, seed=2012, with_signal=True):
@@ -77,10 +88,12 @@ def accumulate(ch, lumi_steps, seed=2012, with_signal=True):
     return out
 
 
-def fit_background(ch, counts, mask_center=M_H, mask_half=6.0):
+def fit_background(ch, counts, mask_center=M_H, mask_half=None):
     """Exponential fit n = A exp(-k (m - lo)) to the sidebands: weighted least squares on ln n.
     Returns (A, k) for the gamma-gamma channel; the 4-lepton channel uses the prediction."""
     c = CHANNELS[ch]
+    if mask_half is None:
+        mask_half = c.get("mask", 6.0)
     xs = centers(ch)
     sw = swx = swy = swxx = swxy = 0.0
     for m, n in zip(xs, counts):
@@ -104,7 +117,7 @@ def fit_background(ch, counts, mask_center=M_H, mask_half=6.0):
 
 def background_curve(ch, counts, lumi):
     xs = centers(ch)
-    if ch == "gg":
+    if CHANNELS[ch]["fit"] == "sideband":
         A, k = fit_background(ch, counts)
         lo = CHANNELS[ch]["lo"]
         return [A * math.exp(-k * (m - lo)) for m in xs]
@@ -121,7 +134,7 @@ def asimov_z(s, b):
 def window(ch, counts, bg, mh):
     """Observed, background and excess events in mh +- 1.5 resolution."""
     c = CHANNELS[ch]
-    half = 1.5 * c["res"] if ch == "gg" else 2.0 * c["res"]
+    half = c["window"] * c["res"]
     xs = centers(ch)
     n = b = 0.0
     for m, k, bb in zip(xs, counts, bg):
@@ -131,9 +144,9 @@ def window(ch, counts, bg, mh):
     return n, b, n - b
 
 
-def significance(ch, counts, lumi, mh=M_H):
+def significance(ch, counts, lumi, mh=None):
     bg = background_curve(ch, counts, lumi)
-    n, b, s = window(ch, counts, bg, mh)
+    n, b, s = window(ch, counts, bg, peak(ch) if mh is None else mh)
     z = asimov_z(s, b)
     return z if s > 0 else 0.0
 
@@ -179,3 +192,32 @@ def counts_at(hist, ch, lumi):
     if i < 0:
         return [0] * len(centers(ch))
     return hist[min(i, NSTEP - 1)][1]
+
+
+def combined_all(zs):
+    return math.sqrt(sum(z * z for z in zs))
+
+
+def fit_mass(ch, counts, lumi, lo=118.0, hi=132.0, step=0.05):
+    """Higgs mass from the spectrum: for each hypothesis m the signal strength mu is fitted by
+    weighted least squares (n = b + mu s(m)); the best m minimises chi2, the 1-sigma interval is
+    where chi2 rises by 1. Returns (m, minus, plus, mu, chi2 curve)."""
+    bg = background_curve(ch, counts, lumi)
+    xs = centers(ch)
+    curve = []
+    m = lo
+    while m <= hi + 1e-9:
+        s = [expected_sig(ch, x, m) * lumi for x in xs]
+        var = [max(float(n), 1.0) for n in counts]
+        num = sum((n - b) * si / v for n, b, si, v in zip(counts, bg, s, var))
+        den = sum(si * si / v for si, v in zip(s, var))
+        mu = num / den if den > 0 else 0.0
+        chi2 = sum((n - b - mu * si) ** 2 / v for n, b, si, v in zip(counts, bg, s, var))
+        curve.append((m, chi2, mu))
+        m += step
+    best = min(curve, key=lambda r: r[1])
+    lim = best[1] + 1.0
+    i0 = curve.index(best)
+    lo_m = next((curve[i][0] for i in range(i0, -1, -1) if curve[i][1] > lim), curve[0][0])
+    hi_m = next((curve[i][0] for i in range(i0, len(curve)) if curve[i][1] > lim), curve[-1][0])
+    return best[0], best[0] - lo_m, hi_m - best[0], best[2], curve

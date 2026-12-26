@@ -1076,3 +1076,6 @@ def get(key, lang="tr"):
 
 def keys():
     return list(C.keys())
+
+
+from . import concepts_more  # noqa: E402,F401  (entries added in v0.0.2)

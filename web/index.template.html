@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hadronz — particle physics, CERN and the LHC in your browser</title>
+<meta name="description" content="Collision events, the Higgs discovery and the CERN accelerator chain, simulated in the browser. Web edition of the hadronz desktop app.">
+<link rel="icon" href="data:image/png;base64,{{ICON}}">
+<style>
+@font-face { font-family: 'Space Grotesk'; src: url(data:font/ttf;base64,{{FONT_HEAD}}) format('truetype'); font-weight: 300 700; }
+@font-face { font-family: 'JetBrains Mono'; src: url(data:font/ttf;base64,{{FONT_MONO}}) format('truetype'); font-weight: 100 800; }
+:root {
+  --bg: #0b0f17; --panel: #111826; --panel2: #0e1420; --line: #1e2a3d; --text: #e7ecf5; --muted: #8a96ad;
+  --accent: #f5a524; --cyan: #3fc1e6; --pink: #ff5c8a; --green: #3ddc97;
+  --head: 'Space Grotesk', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+body { min-height: 100vh; display: flex; flex-direction: column; }
+header { display: flex; align-items: center; gap: 28px; padding: 18px 32px; border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, #0f1522, var(--bg)); position: sticky; top: 0; z-index: 5; }
+.brand { display: flex; flex-direction: column; line-height: 1.1; }
+.brand b { font: 700 24px var(--head); letter-spacing: -0.02em; }
+.brand b i { font-style: normal; color: var(--accent); }
+.brand span { color: var(--muted); font-size: 12px; }
+nav { display: flex; gap: 4px; flex: 1; flex-wrap: wrap; }
+.tab { background: none; border: 1px solid transparent; color: var(--muted); font: 500 14px var(--head); padding: 8px 14px;
+  border-radius: 8px; cursor: pointer; }
+.tab:hover { color: var(--text); }
+.tab.on { color: var(--text); border-color: var(--line); background: var(--panel); box-shadow: inset 0 -2px 0 var(--accent); }
+#lang { background: var(--panel); border: 1px solid var(--line); color: var(--text); font: 600 12px var(--mono);
+  padding: 7px 11px; border-radius: 8px; cursor: pointer; }
+main { flex: 1; padding: 26px 32px; }
+.view { display: none; }
+.view.on { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 22px; animation: rise .35s ease both; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.stagebox { background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; position: relative; }
+canvas { display: block; width: 100%; height: min(72vh, 760px); }
+aside { display: flex; flex-direction: column; gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+.card h4 { margin: 0 0 12px; font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+label { display: block; color: var(--muted); font-size: 12px; margin: 10px 0 5px; }
+select, input[type=number] { width: 100%; background: var(--panel2); color: var(--text); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 10px; font: 14px inherit; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.btn { margin-top: 14px; width: 100%; background: var(--accent); color: #1a1200; border: 0; border-radius: 9px; padding: 10px;
+  font: 700 14px var(--head); cursor: pointer; }
+.btn:hover { filter: brightness(1.08); }
+.kv { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px dashed var(--line); font-size: 13px; }
+.kv:last-child { border-bottom: 0; }
+.kv span { color: var(--muted); }
+.kv b { font: 600 13px var(--mono); white-space: nowrap; }
+.kv.sm span, .kv.sm b { font-size: 11.5px; }
+.acc { color: var(--accent); }
+.muted { color: var(--muted); }
+.badge { margin-top: 10px; text-align: center; padding: 8px; border-radius: 8px; font: 700 13px var(--mono); letter-spacing: .1em;
+  background: rgba(245,165,36,.14); color: var(--accent); border: 1px solid rgba(245,165,36,.4); }
+.badge.ok { background: rgba(61,220,151,.14); color: var(--green); border-color: rgba(61,220,151,.45); }
+.val { float: right; color: var(--text); font-family: var(--mono); }
+#v-chain.on { display: block; }
+#chain { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.stage { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; position: relative;
+  animation: rise .4s ease both; animation-delay: calc(var(--i) * 60ms); }
+.stage .num { position: absolute; top: 14px; right: 16px; font: 600 12px var(--mono); color: var(--muted); }
+.stage h3 { margin: 0 0 8px; font: 700 20px var(--head); }
+.chainline { height: 6px; margin: 4px 0 22px; border-radius: 3px;
+  background: linear-gradient(90deg, #3a4660, var(--cyan) 35%, var(--accent) 75%, var(--pink)); opacity: .8; }
+#sm { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.cell { aspect-ratio: 1 / 0.92; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--text);
+  display: flex; flex-direction: column; justify-content: space-between; padding: 10px 12px; text-align: left; cursor: pointer;
+  transition: transform .15s ease, border-color .15s ease; font: inherit; }
+.cell:hover { transform: translateY(-2px); border-color: var(--muted); }
+.cell.empty { visibility: hidden; }
+.cell .m { font: 500 11px var(--mono); color: var(--muted); }
+.cell .sym { font: 700 clamp(22px, 3vw, 38px) var(--head); }
+.cell .sym sub, #sm-info .big sub { font-size: .5em; }
+.cell .nm { font-size: 11.5px; color: var(--muted); }
+.k-quark { box-shadow: inset 3px 0 0 var(--pink); } .k-lepton { box-shadow: inset 3px 0 0 var(--green); }
+.k-gauge { box-shadow: inset 3px 0 0 var(--cyan); } .k-scalar { box-shadow: inset 3px 0 0 var(--accent); }
+#sm-info .big { font: 700 64px var(--head); line-height: 1; color: var(--accent); }
+#sm-info h3 { margin: 6px 0 12px; font: 600 18px var(--head); }
+footer { padding: 16px 32px 26px; color: var(--muted); font-size: 12.5px; display: flex; gap: 18px; flex-wrap: wrap;
+  border-top: 1px solid var(--line); }
+footer code { font-family: var(--mono); color: var(--text); background: var(--panel); padding: 2px 7px; border-radius: 6px; }
+footer a { color: var(--cyan); text-decoration: none; }
+@media (max-width: 900px) {
+  header { flex-wrap: wrap; padding: 14px 18px; gap: 12px; } main { padding: 16px 18px; }
+  .view.on { grid-template-columns: 1fr; } canvas { height: 62vh; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><b>hadron<i>z</i></b><span data-t="tag"></span></div>
+  <nav>
+    <button class="tab on" data-v="event" data-t="event"></button>
+    <button class="tab" data-v="higgs" data-t="higgs"></button>
+    <button class="tab" data-v="chain" data-t="chain"></button>
+    <button class="tab" data-v="sm" data-t="particles"></button>
+  </nav>
+  <button id="lang">EN</button>
+</header>
+<main>
+  <section class="view on" id="v-event">
+    <div class="stagebox"><canvas id="ev-canvas"></canvas></div>
+    <aside>
+      <div class="card">
+        <h4 data-t="event"></h4>
+        <label data-t="process"></label><select id="ev-proc"></select>
+        <label data-t="seed"></label><input id="ev-seed" type="number" min="1" value="1">
+        <label><span data-t="pileup"></span> <span class="val" id="ev-pu-v">10</span></label>
+        <input id="ev-pu" type="range" min="0" max="60" value="10">
+        <button class="btn" id="ev-new" data-t="newev"></button>
+      </div>
+      <div class="card" id="ev-info"></div>
+    </aside>
+  </section>
+  <section class="view" id="v-higgs">
+    <div class="stagebox"><canvas id="hg-canvas"></canvas></div>
+    <aside>
+      <div class="card">
+        <h4 data-t="higgs"></h4>
+        <label data-t="channel"></label><select id="hg-ch"></select>
+        <label><span data-t="lumi"></span> <span class="val" id="hg-lumi-v">10.1 fb⁻¹</span></label>
+        <input id="hg-lumi" type="range" min="0.5" max="30" step="0.1" value="10.1">
+      </div>
+      <div class="card" id="hg-info"></div>
+    </aside>
+  </section>
+  <section class="view" id="v-chain">
+    <div class="chainline"></div>
+    <div id="chain"></div>
+  </section>
+  <section class="view" id="v-sm">
+    <div id="sm"></div>
+    <aside><div class="card" id="sm-info"></div></aside>
+  </section>
+</main>
+<footer>
+  <span>hadronz <span id="ver"></span></span>
+  <span data-t="note"></span>
+  <span><code>pip install hadronz</code> · <code>npm i hadronz</code> · <code>cargo install hadronz</code></span>
+  <a href="https://github.com/bayramkotan/hadronz">GitHub</a>
+</footer>
+<script>
+/* hadronz core (js/hadronz.js), bundled for the browser */
+(function () {
+  var module = { exports: {} };
+  var require = function (name) {
+    if (name.indexOf('particles.json') >= 0) return {{PARTICLES}};
+    if (name.indexOf('higgs_channels.json') >= 0) return {{HIGGS}};
+    if (name.indexOf('package.json') >= 0) return { version: {{VERSION}} };
+    throw new Error('missing ' + name);
+  };
+  (function (module, require) {
+{{CORE}}
+  })(module, require);
+  window.hadronz = module.exports;
+}());
+</script>
+<script>
+{{APP}}
+</script>
+</body>
+</html>
