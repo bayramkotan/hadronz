@@ -1,0 +1,18 @@
+# Projection: expected Higgs sensitivity in all five channels at HL-LHC luminosity (Asimov data).
+[analysis]
+name = "Five Higgs channels, 3000 fb⁻¹ projection"
+
+[model.hadronz]
+channels = ["gg", "4l", "ww", "tautau", "bb"]
+lumi = 3000.0
+data = "asimov_sb"
+free_bkg = []
+bkg_unc = 0.02
+xs_unc = 0.05
+scale_unc = 0.002
+
+[tasks]
+run = ["fit", "scan", "impacts"]
+
+[options]
+scan = [0.9, 1.1, 41]

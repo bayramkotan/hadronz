@@ -1,0 +1,13 @@
+# Any pyhf / HistFactory JSON workspace, for example a published likelihood downloaded from HEPData.
+[analysis]
+name = "Published likelihood"
+
+[model]
+workspace = "workspace.json"     # path relative to this file
+# measurement = "NormalMeasurement"
+
+[tasks]
+run = ["fit", "limit"]
+
+[options]
+calctype = "asymptotics"

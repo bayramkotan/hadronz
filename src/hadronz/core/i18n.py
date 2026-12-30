@@ -7,7 +7,8 @@ LANGS = {"tr": "Türkçe", "en": "English", "az": "Azərbaycanca", "de": "Deutsc
 
 RTL = {"ar", "fa"}
 
-PAGES = ["sm", "hadron", "complex", "ring", "detector", "higgs", "feynman", "decay", "qcd", "cp", "neutrino", "future"]
+PAGES = ["sm", "hadron", "complex", "ring", "detector", "higgs", "feynman", "decay", "qcd", "cp", "neutrino", "future",
+         "lab"]
 
 S = {
     # ---- app
@@ -541,6 +542,10 @@ def _load_extra():
 
 
 EXTRA = _load_extra()
+
+from . import i18n_lab  # noqa: E402
+
+i18n_lab.merge(S, EXTRA)
 
 
 def content_lang(lang):

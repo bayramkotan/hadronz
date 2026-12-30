@@ -81,14 +81,18 @@ def main(argv=None):
     p.add_argument("--process", default="h_gg")
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--pileup", type=int, default=0)
-    p.add_argument("--detector", default="cms", choices=["cms", "atlas"])
+    p.add_argument("--detector", default="cms", choices=["cms", "atlas", "alice", "lhcb"])
     p.add_argument("--json", action="store_true")
     p = sub.add_parser("higgs", help="significance of the Higgs toy data at a luminosity")
     p.add_argument("--lumi", type=float, default=10.1)
+    from .lab.cli import add_parser as add_lab
+    add_lab(sub)
     a = ap.parse_args(argv)
     if a.cmd in (None, "gui"):
         from .ui.app import run
         return run(sys.argv[:1])
+    if a.cmd == "lab":
+        return a.func(a)
     return {"particle": _cmd_particle, "chain": _cmd_chain, "event": _cmd_event, "higgs": _cmd_higgs}[a.cmd](a)
 
 

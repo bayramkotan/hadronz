@@ -123,3 +123,27 @@ def test_session_and_pdf_report(app, tmp_path):
     report.write(w, str(pdf))
     assert pdf.read_bytes()[:4] == b"%PDF"
     w.close()
+
+
+def test_lab_page(app, tmp_path):
+    pytest.importorskip("pyhf")
+    s = Settings(tmp_path / "s.json")
+    s["check_updates"] = False
+    w = MainWindow(s)
+    w.resize(1400, 880)
+    w.show()
+    w.show_page("lab")
+    page = w.current
+    page.wait()
+    assert page.results is not None and "impacts" in page.results
+    for i in range(len(page.steps())):
+        w.goto_step(i)
+        app.processEvents()
+        assert not w.grab().isNull()
+    files = page.save_results(str(tmp_path / "out"))
+    assert "results.json" in files
+    page.cb.setCurrentIndex(1)
+    page.run()
+    page.wait()
+    assert "limit" in page.results
+    w.close()

@@ -1,13 +1,15 @@
 # hadronz
 
-**Particle physics, CERN and the LHC — learn by simulation.**
-A desktop app (Python + PySide6) with twelve modules of guided, step-by-step lessons, plus the same physics
-core for Node, Rust (with a native window) and the browser.
+**Particle physics, CERN and the LHC — learn by simulation, then analyse like the experiments.**
+A desktop app (Python + PySide6) with thirteen modules of guided, step-by-step lessons, a **statistics lab** for
+research use (HistFactory likelihoods with pyhf: fits, discovery significance, CLs limits, scans, impacts), and
+the same physics core for Node, Rust (with a native window) and the browser.
 
 ![Collision & Detector](https://raw.githubusercontent.com/bayramkotan/hadronz/main/docs/screenshots/event-display.png)
 
 ```
 pip install hadronz                        # desktop app:    hadronz
+pip install "hadronz[lab]"                 # + statistics:   hadronz lab run analysis.toml
 npm install -g hadronz                     # Node CLI:       hadronz higgs 10.1
 cargo install hadronz                      # Rust CLI:       hadronz chain
 cargo install hadronz --features gui       # native window:  hadronz-gui
@@ -39,8 +41,9 @@ Portable builds for Windows, macOS and Linux (the PySide6 app and the Rust windo
 | 10 | **Matter & Antimatter** | Sakharov's conditions, B⁰ and B⁰ₛ oscillations, the time-dependent CP asymmetry (sin 2β) and the CKM unitarity triangle |
 | 11 | **Neutrino Oscillations** | The solar neutrino problem, three-flavour PMNS oscillations against the baselines of real experiments (KamLAND, JUNO, T2K, NOvA, DUNE, Super-K), mass ordering |
 | 12 | **HL-LHC & FCC** | LHC and the 90.7 km FCC ring to scale, collider comparison, FCC-ee synchrotron loss per stage, the dipole field each machine needs (the May 2026 European Strategy update; FCC-ee decision targeted for 2028) |
+| 13 | **Statistics Lab** | The likelihood behind every LHC result: HistFactory models (stacked templates and data), the fit with pulls and correlations, the profile likelihood scan, the CLs "Brazil" plot and the impact ranking — computed with pyhf and MINUIT on example or your own scenarios (see below) |
 
-Plus a **glossary** of 103 concepts (each with a plain-language version) and a **quiz** of 40 questions. Every
+Plus a **glossary** of 111 concepts (each with a plain-language version) and a **quiz** of 43 questions. Every
 element on screen is clickable and opens a concept card. Lessons can be saved and reopened as `.hadronz`
 sessions, and any module can be printed as a **PDF lesson report** (current view, every step, its concepts).
 Five themes, bundled Inter / Space Grotesk / JetBrains Mono fonts, text scaling, full menus, settings and update
@@ -50,6 +53,56 @@ Interface languages: Türkçe, English, Azərbaycanca, Deutsch, Français, Espa�
 (right-to-left layout for Arabic and Persian). Lesson, glossary and quiz texts are in Turkish and English;
 other languages show the English texts.
 
+## Statistics Lab (research use)
+
+![Statistics Lab](https://raw.githubusercontent.com/bayramkotan/hadronz/main/docs/screenshots/statistics-lab.png)
+
+`pip install "hadronz[lab]"` adds `hadronz.lab`: binned likelihood analyses in the HistFactory form, computed
+with [pyhf](https://pyhf.readthedocs.io) and MINUIT, following the LHC conventions (q₀ for discovery, CLs with
+q̃μ for limits, asymptotic formulae of Cowan et al. 2011 or toy experiments). A **scenario file** (TOML, JSON or
+YAML) names the model and the tasks:
+
+```toml
+[analysis]
+name = "Two-channel shape analysis"
+
+[[channels]]
+name = "signal_region"
+data = [53, 65, 74, 61, 50]
+[[channels.samples]]
+name = "signal"
+yields = [2.0, 8.0, 15.0, 8.0, 2.0]
+modifiers = [ { type = "normfactor", name = "mu" }, { type = "normsys", name = "xs", unc = 0.08 } ]
+[[channels.samples]]
+name = "background"
+yields = [50.0, 55.0, 57.0, 54.0, 49.0]
+modifiers = [ { type = "normsys", name = "bkg_norm", unc = 0.05 } ]
+
+[tasks]
+run = ["fit", "discovery", "limit", "scan", "impacts"]
+```
+
+The model can also be any pyhf JSON workspace (for example a published likelihood from HEPData), a counting
+experiment, or the app's Higgs channels at any luminosity (2011, 2012, HL-LHC projections). The same scenario
+runs in the terminal, in Python / Jupyter and in module 13 of the app:
+
+```
+hadronz lab example higgs -o higgs.toml       # also: counting, shape, hl-lhc, workspace
+hadronz lab run higgs.toml -o results         # results.json, CSV tables, report.md, PNG figures
+hadronz lab export higgs.toml -o ws.json      # the model as a standard pyhf workspace
+```
+
+```python
+from hadronz import lab
+res = lab.run(lab.Scenario.load("higgs.toml"))
+lab.write(res, "results")
+```
+
+Every result can be reproduced with pyhf alone from the exported workspace; the tests check the discovery
+significance against the closed formula, the limits against pyhf called directly and toys against asymptotics.
+Full reference: [docs/lab.md](https://github.com/bayramkotan/hadronz/blob/main/docs/lab.md); notebook:
+[examples/lab/hadronz_lab.ipynb](https://github.com/bayramkotan/hadronz/blob/main/examples/lab/hadronz_lab.ipynb).
+
 ## Command line
 
 ```
@@ -57,6 +110,7 @@ hadronz particle H          # PDG 2024 data, decays, discovery
 hadronz chain               # CERN accelerator chain
 hadronz event --process h_4l --seed 3 --pileup 20 --detector atlas [--json]
 hadronz higgs --lumi 10.1   # significance of the pseudo-data
+hadronz lab run FILE        # statistics lab (pip install "hadronz[lab]")
 ```
 
 ## Physics and data
@@ -72,8 +126,10 @@ order, so the same seed gives the same collision everywhere; `tests/golden.json`
 ## Türkçe
 
 hadronz; parçacık fiziğini, CERN'i ve LHC'yi adım adım derslerle, tıklanabilir kavram kartlarıyla ve gerçek
-değerlerle çalışan simülasyonlarla öğreten bir masaüstü uygulamasıdır. On iki modül; dersler Türkçe ve
-İngilizce, arayüz on dilde. Aynı çekirdek Node, Rust (yerel pencere) ve tarayıcıda da çalışır.
+değerlerle çalışan simülasyonlarla öğreten bir masaüstü uygulamasıdır. On üç modül; dersler Türkçe ve
+İngilizce, arayüz on dilde. İstatistik Lab (`pip install "hadronz[lab]"`) deneylerin kullandığı olabilirlik
+analizlerini (pyhf ile uydurma, keşif anlamlılığı, CLs üst limitleri, taramalar, etkiler) senaryo dosyalarıyla
+araştırma düzeyinde yapar. Aynı çekirdek Node, Rust (yerel pencere) ve tarayıcıda da çalışır.
 
 ## Development
 

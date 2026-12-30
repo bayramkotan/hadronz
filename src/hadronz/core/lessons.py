@@ -682,3 +682,4 @@ def text(step, lang):
 
 
 from . import lessons_more  # noqa: E402,F401  (steps and modules added in v0.0.2)
+from . import lessons_lab  # noqa: E402,F401  (Statistics Lab, v0.0.3)

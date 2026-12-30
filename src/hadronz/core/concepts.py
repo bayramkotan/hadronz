@@ -1079,3 +1079,4 @@ def keys():
 
 
 from . import concepts_more  # noqa: E402,F401  (entries added in v0.0.2)
+from . import lessons_lab  # noqa: E402,F401  (Statistics Lab entries, v0.0.3)

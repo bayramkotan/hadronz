@@ -1,0 +1,45 @@
+# A binned shape analysis written out bin by bin, in the HistFactory vocabulary.
+[analysis]
+name = "Two-channel shape analysis"
+poi = "mu"
+
+[[channels]]
+name = "signal_region"
+data = [53, 65, 74, 61, 50]
+
+[[channels.samples]]
+name = "signal"
+yields = [2.0, 8.0, 15.0, 8.0, 2.0]
+modifiers = [
+  { type = "normfactor", name = "mu" },
+  { type = "lumi", name = "lumi" },
+  { type = "normsys", name = "xs_signal", unc = 0.08 },
+  { type = "histosys", name = "jes", hi = [2.4, 8.8, 14.6, 7.4, 1.6], lo = [1.6, 7.2, 15.4, 8.6, 2.4] },
+]
+
+[[channels.samples]]
+name = "background"
+yields = [50.0, 55.0, 57.0, 54.0, 49.0]
+modifiers = [
+  { type = "normsys", name = "bkg_norm", unc = 0.05 },
+  { type = "staterror", name = "staterror_sr", unc = [2.5, 2.8, 2.9, 2.7, 2.5] },
+]
+
+[[channels]]
+name = "control_region"
+data = [205, 198]
+
+[[channels.samples]]
+name = "background"
+yields = [200.0, 200.0]
+modifiers = [ { type = "normsys", name = "bkg_norm", unc = 0.05 } ]
+
+[measurement]
+lumi_unc = 0.017
+
+[tasks]
+run = ["fit", "discovery", "limit", "scan", "impacts"]
+
+[options]
+limit_scan = [0.0, 3.0, 31]
+scan = [0.0, 3.0, 31]

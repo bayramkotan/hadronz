@@ -5,17 +5,19 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "hadronz"
 dynamic = ["version"]
-description = "Particle physics, CERN and the LHC — learn by simulation: Standard Model, hadrons, the accelerator chain, the LHC ring, event displays, the Higgs discovery, Feynman diagrams and decays"
+description = "Particle physics, CERN and the LHC — learn by simulation, then analyse like the experiments: a 13-module teaching app and a statistics lab (pyhf: fits, discovery significance, CLs limits, scans, impacts)"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{name = "Bayram Kotan"}]
-keywords = ["particle physics", "CERN", "LHC", "Higgs", "education", "simulation", "physics"]
+keywords = ["particle physics", "CERN", "LHC", "Higgs", "education", "simulation", "physics", "statistics",
+            "pyhf", "HistFactory", "CLs", "likelihood"]
 classifiers = [
   "Programming Language :: Python :: 3",
   "Operating System :: OS Independent",
   "Intended Audience :: Education",
+  "Intended Audience :: Science/Research",
   "Topic :: Scientific/Engineering :: Physics",
   "Topic :: Education",
   "Natural Language :: Turkish",
@@ -25,6 +27,8 @@ dependencies = ["PySide6>=6.6"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "Pillow>=10"]
+lab = ["pyhf>=0.7.6", "iminuit>=2.24", "scipy>=1.10", "numpy>=1.24", "matplotlib>=3.7",
+       "tomli>=2; python_version < '3.11'"]
 
 [project.urls]
 Homepage = "https://github.com/bayramkotan/hadronz"

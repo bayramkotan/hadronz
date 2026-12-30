@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.0.3 — 2026-12-28
+
+- Statistics Lab (`pip install "hadronz[lab]"`): HistFactory likelihoods computed with pyhf and MINUIT — fit with
+  pulls, constraints and correlations; discovery significance (q₀, observed and Asimov-expected); CLs upper
+  limits with q̃μ and ±1σ/±2σ expected bands; profile likelihood scans with 68 %/95 % intervals; pre- and
+  post-fit impacts with a ranking. Asymptotic formulae or toy experiments.
+- Scenario files in TOML, JSON or YAML: pyhf workspaces (e.g. HEPData likelihoods), counting experiments,
+  channels written bin by bin with normfactor / normsys / histosys / shapesys / staterror / lumi, or the app's
+  Higgs channels at any luminosity (projections with Asimov data).
+- `hadronz lab run | example | info | export`; results.json, CSV tables, Markdown report and PNG figures;
+  Python API (`hadronz.lab`) and a Jupyter notebook (examples/lab); user guide docs/lab.md.
+- Module 13 in the app: model, pulls + correlations, scan, Brazil plot and impacts, computed in a worker thread;
+  5 lesson steps, 8 new glossary concepts, 3 quiz questions; interface strings in all ten languages.
+- Validation tests: Cowan formula, pyhf called directly, Asimov closure, toys vs asymptotics, workspace round trip.
+
 ## v0.0.2 — 2026-12-26
 
 - Four new modules with lessons: QCD & the Proton, Matter & Antimatter, Neutrino Oscillations, HL-LHC & FCC

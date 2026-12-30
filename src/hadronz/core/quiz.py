@@ -179,6 +179,18 @@ _q("future", "nb3sn", 2,
    ("Which superconductor is the leading choice for FCC-hh's ~14 T magnets?",
     ["Copper", "NbTi", "Nb₃Sn", "Aluminium"]))
 
+_q("lab", "cls", 1,
+   ("CLs yöntemi p(s+b)'yi neye böler?", ["p(b)'ye", "1 − p(b)'ye", "√b'ye", "Işınlığa"]),
+   ("What does the CLs method divide p(s+b) by?", ["p(b)", "1 − p(b)", "√b", "The luminosity"]))
+_q("lab", "profile_likelihood", 2,
+   ("Profil olabilirlik taramasında %68 aralığı −2 Δ ln L'nin hangi değeriyle okunur?", ["0.5", "2", "1", "3.84"]),
+   ("In a profile likelihood scan, which value of −2 Δ ln L gives the 68 % interval?", ["0.5", "2", "1", "3.84"]))
+_q("lab", "asimov", 0,
+   ("Beklenen anlamlılık hangi veriyle tek hesapta bulunur?", ["Asimov verisi", "Gerçek veri", "Kontrol bölgesi",
+                                                              "Kozmik ışın verisi"]),
+   ("Which data give the expected significance in a single calculation?", ["Asimov data", "The real data",
+                                                                          "A control region", "Cosmic-ray data"]))
+
 # a couple of concept keys above are diagram keys; map them to glossary entries
 for q in Q:
     if q["concept"] == "ggf":

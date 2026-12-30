@@ -1,6 +1,6 @@
 [package]
 name = "hadronz"
-version = "0.0.2"
+version = "0.0.3"
 edition = "2021"
 description = "Particle physics, CERN and the LHC: event generator, accelerator chain and Higgs pseudo-data (core of the hadronz app)"
 license = "MIT"

@@ -19,7 +19,7 @@ from .dialogs import (AboutDialog, ParticleDialog, SettingsDialog, ShortcutsDial
 from .widgets import ConceptPopup, Narration, hair, rich
 
 NAV_ICONS = {"sm": "◆", "hadron": "◎", "complex": "⌁", "ring": "◯", "detector": "✳", "higgs": "⌇",
-             "feynman": "∿", "decay": "⧗", "qcd": "⊛", "cp": "⇄", "neutrino": "ν", "future": "⊕",
+             "feynman": "∿", "decay": "⧗", "qcd": "⊛", "cp": "⇄", "neutrino": "ν", "future": "⊕", "lab": "∑",
              "glossary": "¶", "quiz": "?"}
 
 
@@ -235,12 +235,12 @@ class MainWindow(QMainWindow):
 
     def make_page(self, key):
         from .pages import (complex as complex_, cp, decay, detector, feynman, future, glossary, hadron,
-                            higgs, neutrino, qcd, quiz, ring, sm)
+                            higgs, lab, neutrino, qcd, quiz, ring, sm)
         cls = {"sm": sm.SMPage, "hadron": hadron.HadronPage, "complex": complex_.ComplexPage,
                "ring": ring.RingPage, "detector": detector.DetectorPage, "higgs": higgs.HiggsPage,
                "feynman": feynman.FeynmanPage, "decay": decay.DecayPage,
                "qcd": qcd.QCDPage, "cp": cp.CPPage, "neutrino": neutrino.NeutrinoPage,
-               "future": future.FuturePage, "glossary": glossary.GlossaryPage, "quiz": quiz.QuizPage}[key]
+               "future": future.FuturePage, "lab": lab.LabPage, "glossary": glossary.GlossaryPage, "quiz": quiz.QuizPage}[key]
         page = cls(self.ctx)
         self.stack.addWidget(page)
         self.pages[key] = page
@@ -574,6 +574,9 @@ class MainWindow(QMainWindow):
         super().keyPressEvent(e)
 
     def closeEvent(self, e):
+        lab_page = self.pages.get("lab")
+        if lab_page is not None:
+            lab_page.wait(120000)
         self.settings["geometry"] = bytes(self.saveGeometry().toBase64()).decode()
         self.settings.save()
         super().closeEvent(e)
