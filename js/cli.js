@@ -5,7 +5,7 @@ const H = require('./hadronz');
 
 const USAGE = `hadronz ${H.VERSION} — particle physics, CERN and the LHC
 
-usage:
+usage (hdz is the short name of hadronz):
   hadronz particle <key|list>      particle data (PDG 2024)
   hadronz chain                    CERN accelerator chain: energy, gamma, speed, field
   hadronz event [process] [seed] [pileup]

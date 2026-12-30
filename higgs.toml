@@ -1,0 +1,21 @@
+# The Higgs discovery: the app's γγ and 4ℓ pseudo-data at the 4 July 2012 luminosity, as a likelihood.
+[analysis]
+name = "H -> γγ + ZZ* -> 4ℓ, 10.1 fb⁻¹"
+
+[model.hadronz]
+channels = ["gg", "4l"]
+lumi = 10.1            # fb⁻¹; a table such as { gg = 10.1, 4l = 10.1 } sets each channel
+data = "pseudo"        # the app's pseudo-data; or "asimov_b" / "asimov_sb" for projections
+lumi_unc = 0.017
+xs_unc = 0.10          # Higgs production cross-section (theory)
+bkg_unc = 0.05         # background normalisation where it is not free
+free_bkg = ["gg"]      # data-driven background normalisation in these channels
+scale_unc = 0.005      # photon / lepton energy scale: moves the peak by ±0.5 %
+staterror = 0.0
+
+[tasks]
+run = ["fit", "discovery", "limit", "scan", "impacts"]
+
+[options]
+scan = [0.0, 3.0, 31]
+limit_scan = [0.0, 3.0, 31]

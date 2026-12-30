@@ -44,7 +44,7 @@ def momentum_fractions():
 def alpha_s(q, alpha_mz=0.1180, mz=91.1880, nf=5):
     """One-loop running strong coupling."""
     b0 = 11.0 - 2.0 * nf / 3.0
-    return alpha_mz / (1.0 + alpha_mz * b0 / (2.0 * math.pi) * math.log(q * q / (mz * mz)))
+    return alpha_mz / (1.0 + alpha_mz * b0 / (4.0 * math.pi) * math.log(q * q / (mz * mz)))
 
 
 def gg_luminosity(tau, n=400):

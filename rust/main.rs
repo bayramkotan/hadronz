@@ -1,10 +1,10 @@
-//! hadronz command line (Rust). The desktop app with lessons is the Python package: pip install hadronz
+// hadronz command line (Rust). The desktop app with lessons is the Python package: pip install hadronz
 use hadronz::{accel, generate, higgs, kin, prompt_mass, PARTICLES_JSON, PROCESSES, VERSION};
 
 fn usage() {
     println!(
         "hadronz {VERSION} — particle physics, CERN and the LHC\n\n\
-usage:\n  hadronz particle <key|list>     particle data (PDG 2024)\n  \
+usage (hdz is the short name of hadronz):\n  hadronz particle <key|list>     particle data (PDG 2024)\n  \
 hadronz chain                   CERN accelerator chain\n  \
 hadronz event [process] [seed] [pileup]\n                                  one collision ({})\n  \
 hadronz higgs [lumi]            significance of the Higgs pseudo-data\n  hadronz --version",

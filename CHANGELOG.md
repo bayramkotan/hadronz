@@ -1,5 +1,20 @@
 # Changelog
 
+## v0.0.4 — 2026-12-30
+
+- `hdz`: short name of `hadronz` (PyPI, npm and crates.io packages).
+- A complete command line: `gui` (module, step, language, theme, session, fullscreen), `update` (pip / pipx in
+  place, `--check`, `--lab`, `--to`, `--pre`, `--dry-run`; portable builds can `--download` the new archive),
+  `uninstall`, `shortcut create | remove | list` (Linux menu + desktop, Windows Start menu + desktop, macOS
+  ~/Applications), `config list | get | set | reset | path | edit`, `doctor`, `paths`, `version -v`, `open`.
+- Physics in the terminal: `particle`, `chain [--ions]`, `ring` (field, revolution, synchrotron loss, luminosity,
+  pile-up), `event`, `higgs`, `decay`, `feynman`, `qcd alphas | pdf | lumi`, `cp`, `nu`, `future`.
+- Learning in the terminal: `lesson`, `concept list | search | show`, `glossary`, interactive `quiz`.
+- Headless `screenshot` and `report` (PDF) of any module; `session info | open`; `web open | build`.
+- `--json`, `--lang` and `--no-color` on every command; `completion bash | zsh | fish | powershell [--install]`;
+  `commands` prints the tree; docs/cli.md is generated from the parser (tools/make_cli_docs.py).
+- Fix: the one-loop running of αs used 2π instead of 4π (QCD module and the new command); αs(1 TeV) is now 0.088.
+
 ## v0.0.3 — 2026-12-28
 
 - Statistics Lab (`pip install "hadronz[lab]"`): HistFactory likelihoods computed with pyhf and MINUIT — fit with

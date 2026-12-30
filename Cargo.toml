@@ -1,6 +1,6 @@
 [package]
 name = "hadronz"
-version = "0.0.3"
+version = "0.0.4"
 edition = "2021"
 description = "Particle physics, CERN and the LHC: event generator, accelerator chain and Higgs pseudo-data (core of the hadronz app)"
 license = "MIT"
@@ -10,7 +10,7 @@ homepage = "https://github.com/bayramkotan/hadronz"
 readme = "README.md"
 keywords = ["physics", "particle-physics", "cern", "lhc", "education"]
 categories = ["science", "simulation", "command-line-utilities"]
-include = ["/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE", "/rust/lib.rs", "/rust/main.rs", "/rust/gui.rs", "/src/hadronz/data/particles.json", "/src/hadronz/data/higgs_channels.json", "/src/hadronz/data/fonts/Inter.ttf", "/src/hadronz/data/fonts/JetBrainsMono.ttf"]
+include = ["/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE", "/rust/lib.rs", "/rust/main.rs", "/rust/hdz.rs", "/rust/gui.rs", "/src/hadronz/data/particles.json", "/src/hadronz/data/higgs_channels.json", "/src/hadronz/data/fonts/Inter.ttf", "/src/hadronz/data/fonts/JetBrainsMono.ttf"]
 
 [lib]
 name = "hadronz"
@@ -19,6 +19,10 @@ path = "rust/lib.rs"
 [[bin]]
 name = "hadronz"
 path = "rust/main.rs"
+
+[[bin]]
+name = "hdz"
+path = "rust/hdz.rs"
 
 [[bin]]
 name = "hadronz-gui"

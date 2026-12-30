@@ -593,13 +593,30 @@ def app_icon():
         return QIcon()
 
 
-def run(argv=None):
+def run(argv=None, page=None, step=None, session=None, lang=None, theme=None, fullscreen=False, report=None):
+    """Open the app. page/step/session/fullscreen select what it shows; lang/theme apply to this run only."""
     app = QApplication.instance() or QApplication(argv or sys.argv)
     app.setApplicationName("hadronz")
     app.setOrganizationName("hadronz")
     app.setApplicationVersion(__version__)
     T.load_fonts()
     app.setWindowIcon(app_icon())
-    w = MainWindow()
-    w.show()
-    return app.exec()
+    settings = Settings()
+    once = {k: v for k, v in (("lang", lang), ("theme", theme)) if v}
+    before = {k: settings[k] for k in once}
+    settings.update(once)
+    w = MainWindow(settings)
+    if session:
+        w.open_session(session)
+    if page:
+        w.show_page(page)
+    if step:
+        w.goto_step(int(step) - 1)
+    w.showFullScreen() if fullscreen else w.show()
+    rc = app.exec()
+    if once:
+        # the window saves its settings on close; put back what the user had before this run
+        s2 = Settings()
+        s2.update(before)
+        s2.save()
+    return rc

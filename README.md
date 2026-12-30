@@ -8,8 +8,8 @@ the same physics core for Node, Rust (with a native window) and the browser.
 ![Collision & Detector](https://raw.githubusercontent.com/bayramkotan/hadronz/main/docs/screenshots/event-display.png)
 
 ```
-pip install hadronz                        # desktop app:    hadronz
-pip install "hadronz[lab]"                 # + statistics:   hadronz lab run analysis.toml
+pip install hadronz                        # desktop app:    hdz  (or hadronz)
+pip install "hadronz[lab]"                 # + statistics:   hdz lab run analysis.toml
 npm install -g hadronz                     # Node CLI:       hadronz higgs 10.1
 cargo install hadronz                      # Rust CLI:       hadronz chain
 cargo install hadronz --features gui       # native window:  hadronz-gui
@@ -105,13 +105,32 @@ Full reference: [docs/lab.md](https://github.com/bayramkotan/hadronz/blob/main/d
 
 ## Command line
 
+`hdz` is the short name of `hadronz`. Without a command it opens the app; with one, everything the app does is
+available in the terminal, most of it with `--json` output:
+
 ```
-hadronz particle H          # PDG 2024 data, decays, discovery
-hadronz chain               # CERN accelerator chain
-hadronz event --process h_4l --seed 3 --pileup 20 --detector atlas [--json]
-hadronz higgs --lumi 10.1   # significance of the pseudo-data
-hadronz lab run FILE        # statistics lab (pip install "hadronz[lab]")
+hdz gui --page higgs --step 4 --lang en      open a module at a lesson step (also --theme, --session, --fullscreen)
+hdz update                                  update in place (pip / pipx); --check, --lab, --to 0.0.3, --dry-run
+hdz shortcut create                         application menu + desktop shortcut (Linux, Windows, macOS)
+hdz doctor                                  check the installation and print the fixes
+hdz config set lang en                      settings (list, get, set, reset, path, edit)
+hdz particle H                              PDG 2024 data; --kind lepton, --search higgs
+hdz chain --ions                            CERN chain for protons or lead ions
+hdz ring --energy 6800                      field, revolution, synchrotron loss, luminosity, pile-up
+hdz event --process h_4l --detector atlas   one collision, reconstructed
+hdz higgs --lumi 10.1                       significance per channel, combination, mass fit
+hdz decay B0 --p 20                         time dilation and decay length
+hdz qcd alphas | pdf | lumi                 running αs, parton densities, gg luminosity ratio
+hdz cp --meson Bs · hdz nu experiments · hdz future fcc-ee
+hdz lesson higgs · hdz concept show cls · hdz quiz --topic lab
+hdz screenshot detector --step 9 -o d.png   PNG of any module, no window needed (also: hdz report → PDF)
+hdz lab run analysis.toml                   statistics lab (pip install "hadronz[lab]")
+hdz completion bash --install               tab completion (bash, zsh, fish, powershell)
+hdz commands                                the whole command tree
 ```
+
+Full reference: [docs/cli.md](https://github.com/bayramkotan/hadronz/blob/main/docs/cli.md). The Node and Rust
+packages install `hdz` too, for their command lines.
 
 ## Physics and data
 

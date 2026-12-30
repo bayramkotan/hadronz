@@ -36,6 +36,7 @@ Issues = "https://github.com/bayramkotan/hadronz/issues"
 
 [project.scripts]
 hadronz = "hadronz.cli:main"
+hdz = "hadronz.cli:main"
 
 [tool.setuptools.dynamic]
 version = {attr = "hadronz.__version__"}
@@ -44,7 +45,7 @@ version = {attr = "hadronz.__version__"}
 where = ["src"]
 
 [tool.setuptools.package-data]
-hadronz = ["data/*.json", "data/*.png", "data/fonts/*.ttf", "data/fonts/*.txt"]
+hadronz = ["data/*.json", "data/*.png", "data/*.ico", "data/fonts/*.ttf", "data/fonts/*.txt"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

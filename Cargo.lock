@@ -799,7 +799,7 @@ dependencies = [
 
 [[package]]
 name = "hadronz"
-version = "0.0.3"
+version = "0.0.4"
 dependencies = [
  "eframe",
  "serde_json",
