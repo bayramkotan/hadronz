@@ -52,11 +52,20 @@ jobs:
 
   build:
     needs: test
+    # macOS is optional: when its runner is missing, slow or broken, the steps below give up quietly
+    # (continue-on-error + step time limits), the job stays green and the release goes on without it
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, windows-latest, macos-latest]
+        include:
+          - os: ubuntu-22.04
+            optional: false
+          - os: windows-latest
+            optional: false
+          - os: macos-latest
+            optional: true
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
         with:
@@ -65,14 +74,26 @@ jobs:
         with:
           python-version: "3.12"
       # Pillow: PyInstaller turns icon.png into .icns on macOS
-      - run: pip install . pyinstaller pillow
-      - run: python packaging/build.py
-      - uses: actions/upload-artifact@v5
+      - id: deps
+        run: pip install . pyinstaller pillow
+        continue-on-error: ${{ matrix.optional }}
+        timeout-minutes: 15
+      - id: pyinstaller
+        if: steps.deps.outcome == 'success'
+        run: python packaging/build.py
+        continue-on-error: ${{ matrix.optional }}
+        timeout-minutes: 25
+      - if: steps.pyinstaller.outcome == 'success'
+        uses: actions/upload-artifact@v5
         with:
           name: hadronz-${{ matrix.os }}
           path: |
             dist/*.zip
             dist/*.tar.gz
+      - name: Skipped (optional platform)
+        if: steps.pyinstaller.outcome != 'success'
+        shell: bash
+        run: echo "::warning::${{ matrix.os }} portable build skipped; the release goes on without it"
 
   rustgui:
     needs: test
@@ -82,11 +103,15 @@ jobs:
         include:
           - os: ubuntu-22.04
             name: linux-x86_64
+            optional: false
           - os: windows-latest
             name: windows-x86_64
+            optional: false
           - os: macos-latest
             name: macos-arm64
+            optional: true
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
         with:
@@ -95,8 +120,13 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libxkbcommon-dev libwayland-dev libgl1-mesa-dev libx11-dev
       - name: Native window (egui)
+        id: cargo
         run: cargo build --release --locked --features gui --bin hadronz-gui
+        continue-on-error: ${{ matrix.optional }}
+        timeout-minutes: 30
       - name: Package
+        id: package
+        if: steps.cargo.outcome == 'success'
         shell: bash
         run: |
           mkdir -p out
@@ -108,10 +138,15 @@ jobs:
             cp target/release/hadronz-gui .
             tar -czf "out/$N.tar.gz" hadronz-gui README.md LICENSE
           fi
-      - uses: actions/upload-artifact@v5
+      - if: steps.package.outcome == 'success'
+        uses: actions/upload-artifact@v5
         with:
           name: hadronz-gui-${{ matrix.name }}
           path: out/*
+      - name: Skipped (optional platform)
+        if: steps.cargo.outcome != 'success'
+        shell: bash
+        run: echo "::warning::${{ matrix.name }} native window skipped; the release goes on without it"
 
   web:
     needs: test
@@ -164,6 +199,7 @@ jobs:
       - uses: actions/download-artifact@v6
         with:
           path: out
+          pattern: hadronz-*
           merge-multiple: true
       - name: GitHub release
         env:
