@@ -7,10 +7,10 @@ license = "MIT"
 authors = ["Bayram Kotan"]
 repository = "https://github.com/bayramkotan/hadronz"
 homepage = "https://github.com/bayramkotan/hadronz"
-readme = "README.md"
+readme = "rust/README.md"
 keywords = ["physics", "particle-physics", "cern", "lhc", "education"]
 categories = ["science", "simulation", "command-line-utilities"]
-include = ["/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE", "/rust/lib.rs", "/rust/main.rs", "/rust/hdz.rs", "/rust/gui.rs", "/src/hadronz/data/particles.json", "/src/hadronz/data/higgs_channels.json", "/src/hadronz/data/fonts/Inter.ttf", "/src/hadronz/data/fonts/JetBrainsMono.ttf"]
+include = ["/Cargo.toml", "/Cargo.lock", "/README.md", "/LICENSE", "/rust/lib.rs", "/rust/main.rs", "/rust/hdz.rs", "/rust/gui.rs", "/rust/README.md", "/examples/readme.rs", "/src/hadronz/data/particles.json", "/src/hadronz/data/higgs_channels.json", "/src/hadronz/data/fonts/Inter.ttf", "/src/hadronz/data/fonts/JetBrainsMono.ttf"]
 
 [lib]
 name = "hadronz"

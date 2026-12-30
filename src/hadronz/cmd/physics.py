@@ -94,20 +94,21 @@ def cmd_ring(a):
         res.update({"luminosity_cm2s": L, "pileup": accel.pileup(L, a.bunches),
                     "stored_energy_mj": accel.stored_energy_mj(a.protons, a.bunches, e),
                     "beam_size_um": accel.beam_size_m(a.emittance, a.beta_star, e) * 1e6,
-                    "higgs_per_hour": accel.events_per_second(L, 55000.0) * 3600})
+                    "higgs_per_hour": accel.events_per_second(L, 55.0) * 3600})
     if a.json:
         out.emit(res)
         return 0
     out.title(f"Ring: {'protons' if a.particle == 'p' else 'electrons'} at {out.fmt_e(e)} "
               f"(ρ = {a.rho:g} m, C = {a.circumference:g} m)")
-    out.kv([("γ", f"{res['gamma']:.6g}"), ("β", f"{res['beta']:.12f}"), ("c − v", f"{res['c_minus_v_m_s']:.4g} m/s"),
+    rows = [("γ", f"{res['gamma']:.6g}"), ("β", f"{res['beta']:.12f}"), ("c − v", f"{res['c_minus_v_m_s']:.4g} m/s"),
             ("dipole field", f"{res['field_t']:.4f} T"), ("revolution", f"{res['f_rev_hz']:,.1f} Hz"),
-            ("synchrotron loss", out.fmt_e(res["sync_loss_ev_per_turn"] * 1e-9) + " per turn")])
+            ("synchrotron loss", out.fmt_e(res["sync_loss_ev_per_turn"] * 1e-9) + " per turn")]
     if a.particle == "p":
-        out.kv([("luminosity", f"{res['luminosity_cm2s']:.3e} cm⁻² s⁻¹"), ("pile-up μ", f"{res['pileup']:.1f}"),
-                ("beam size at IP", f"{res['beam_size_um']:.2f} μm"),
-                ("stored energy / beam", f"{res['stored_energy_mj']:.0f} MJ"),
-                ("Higgs bosons / hour", f"{res['higgs_per_hour']:.0f}")])
+        rows += [("luminosity", f"{res['luminosity_cm2s']:.3e} cm⁻² s⁻¹"), ("pile-up μ", f"{res['pileup']:.1f}"),
+                 ("beam size at IP", f"{res['beam_size_um']:.2f} μm"),
+                 ("stored energy / beam", f"{res['stored_energy_mj']:.0f} MJ"),
+                 ("Higgs bosons / hour", f"{res['higgs_per_hour']:,.0f}")]
+    out.kv(rows)
     return 0
 
 
